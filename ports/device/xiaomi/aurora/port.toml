@@ -44,7 +44,7 @@ calls  = "the modem bridge was found on the SM8750 only"
 sms    = "the modem bridge was found on the SM8750 only"
 data   = "the modem bridge was found on the SM8750 only"
 camera = "does not work on the Galaxy S25 Ultra either"
-return = "never run here; the home app and the maker's services are not named"
+return = "never run here; the maker's services to restart are not named"
 
 # the input device that reports touch positions, as the phone named it
 [touch]
@@ -57,3 +57,5 @@ device_name = "qcom-hv-haptics"
 # a second zygote service ran on this phone when the request was made
 [back]
 zygote_extra = "zygote_next"
+# the home app, from the stock ROM's own permission files (HyperOS V816.0.24.0.UNACNXM, product/priv-app/MiuiHome); not seen on the phone itself
+launcher     = "com.miui.home"

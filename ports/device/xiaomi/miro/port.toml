@@ -41,7 +41,7 @@ return = "untested"
 boot   = "never started with this app"
 touch  = "how the touch controller is woken after the screen slept is not known"
 camera = "does not work on the Galaxy S25 Ultra either"
-return = "never run here; the home app and the maker's services are not named"
+return = "never run here; the maker's services to restart are not named"
 
 # the input device that reports touch positions, as the phone named it
 [touch]
@@ -50,3 +50,7 @@ ic_name = "focaltech_ts"
 # the input device that can play a periodic effect
 [haptics]
 device_name = "qcom-hv-haptics"
+
+# the home app, from the stock ROM's own permission files (HyperOS OS2.0.107.0.VOMMIXM, product/priv-app/MiLauncherGlobal); not seen on the phone itself
+[back]
+launcher = "com.mi.android.globallauncher"
