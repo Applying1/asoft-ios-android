@@ -70,6 +70,7 @@ same list in words.
 | Realme RMX3834 | UMS9230H | not used by iOS 16 | not reported | works | not reported | One report: iOS 16 ran 15 minutes with 2 GB on a 3.9 GB phone, but only up to 1 fps, barely usable. |
 | TECNO LI9 | MT6833 | not used by iOS 16 | not reported | works | not reported | One report: iOS 16 ran 1 h 39 min with 4 GB, but only up to 1 fps; a save took 5 min to load. |
 | Google Pixel Fold | GS201 | Mali-G710 | works | not reported | not reported | One report, on the phone's own driver (r54p3, Android 17): iOS 26 ran 15 minutes at the 2x screen with 4 GB, up to 20 fps, slow; setup 6 h 59 min; free memory went down to 130 MB. |
+| Realme RMX3709 | SM8475 | not used by iOS 16 | not reported | works | not reported | One report: iOS 16 ran 25 minutes with 4 GB, up to 21 fps; setup 2 h 6 min (disk build 1 h 7 min, first start 45 min). |
 | any phone with an ARM Mali GPU | any | Mali | fails | no GPU needed | fails | Most fail the GPU check (no VK_EXT_external_memory_host); the ones that pass run, slowly so far. |
 | any phone with an Imagination PowerVR GPU | any | PowerVR | fails | no GPU needed | fails | The GPU check fails (no VK_EXT_external_memory_host); not supported yet. |
 | any phone with a Samsung Xclipse GPU | any | Xclipse | fails | no GPU needed | fails | The GPU check fails or the picture is wrong; not supported yet. |
