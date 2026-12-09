@@ -62,6 +62,9 @@ Read while building this. They showed the way more than once.
   [xaxaapple's s25ver](https://github.com/xaxaapple/s25ver) for the Galaxy S25. The rooted mode's
   ports for these two phones (0.1.8) are made from those facts, among them the S26 Ultra's two CPU
   zones that are trip values, not sensors.
+- The people who sent their phone's facts as a port request, from which the first ports for phones
+  of other makers are made: zaidanfaiz (POCO F7 Ultra), ArturGG (POCO F8 Ultra), mls0x1 (Xiaomi 14
+  Ultra), MattTheTekie (OnePlus 12R), roxonpl (OnePlus Nord 6) and Malo1301 (Fairphone 6).
 
 ## People
 

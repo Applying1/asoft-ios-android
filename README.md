@@ -175,7 +175,9 @@ image set and the same data, so what you did in one is there in the other.
   heat limits ([ports/](ports/README.md)). The Galaxy S25 Ultra's is the one that was run; the Galaxy
   S23 Ultra's was run once by its owner (it boots, but is laggy: its port says what was seen); the
   Galaxy S24 Ultra, S25 and S26 Ultra have ports made from other people's records that nobody has run
-  here.
+  here. Six phones of other makers have a port made from the request their owner sent, and nobody has
+  run those either: the POCO F7 Ultra and F8 Ultra, the Xiaomi 14 Ultra, the OnePlus 12R and Nord 6 and
+  the Fairphone 6. Every row of such a port says untested until someone reports how it went.
   On any other rooted phone, **Request a port for this phone** shows the phone's own facts and sends
   them, the way you choose, as a pull request under [ports/requests/](ports/requests/README.md) or as
   an issue.

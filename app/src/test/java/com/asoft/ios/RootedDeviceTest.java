@@ -11,7 +11,8 @@ import org.junit.Test;
 
 public class RootedDeviceTest {
     private static final String NOT_SUPPORTED_PREFIX =
-            "Not supported on this phone yet: it is made for the Galaxy S23 Ultra, the Galaxy S24 Ultra, the Galaxy S25, the Galaxy S25 Ultra and the Galaxy S26 Ultra, and this is ";
+            "Not supported on this phone yet: it is made for the Fairphone 6, the Galaxy S23 Ultra, the Galaxy S24 Ultra, the Galaxy S25, the Galaxy S25 Ultra, the Galaxy S26 Ultra, the OnePlus 12R, the OnePlus Nord 6, "
+            + "the POCO F7 Ultra, the POCO F8 Ultra and the Xiaomi 14 Ultra, and this is ";
 
     private static RootedDevice.Phone phone(String m, String d, String s) {
         return new RootedDevice.Phone(m, d, s);
@@ -21,12 +22,12 @@ public class RootedDeviceTest {
     public void thePortsAreTheTwoPhonesOfTheTableTheTwoFromOneiOSsRecordsAndTheS23Ultra() {
         PortCatalog ports = PortCatalog.builtin();
         assertEquals(ports.problems.toString(), 0, ports.problems.size());
-        assertEquals(5, ports.ports.size());
-        PortFile s23 = ports.ports.get(0);
-        PortFile s24 = ports.ports.get(1);
-        PortFile s26 = ports.ports.get(2);
-        PortFile s25base = ports.ports.get(3);
-        PortFile s25 = ports.ports.get(4);
+        assertEquals(11, ports.ports.size());
+        PortFile s23 = ports.ports.get(3);
+        PortFile s24 = ports.ports.get(4);
+        PortFile s26 = ports.ports.get(5);
+        PortFile s25base = ports.ports.get(6);
+        PortFile s25 = ports.ports.get(7);
         assertEquals(Arrays.asList("Galaxy S23 Ultra", "SM-S918", "dm3q", "SM8550", "experimental"),
                 Arrays.asList(s23.name, s23.modelPrefixes.get(0), s23.device, s23.soc, s23.tier));
         assertEquals(Arrays.asList("Galaxy S24 Ultra", "SM-S928", "e3q", "SM8650"),
@@ -37,7 +38,8 @@ public class RootedDeviceTest {
                 Arrays.asList(s26.name, s26.modelPrefixes.get(0), s26.device, s26.soc, s26.tier));
         assertEquals(Arrays.asList("Galaxy S25", "SM-S931", "pa1q", "SM8750", "experimental"),
                 Arrays.asList(s25base.name, s25base.modelPrefixes.get(0), s25base.device, s25base.soc, s25base.tier));
-        assertEquals(Arrays.asList("SM-S918 dm3q SM8550", "SM-S928 e3q SM8650", "SM-S948 m3q SM8850", "SM-S931 pa1q SM8750", "SM-S938 pa3q SM8750"),
+        assertEquals(Arrays.asList("Fairphone FP6 SM7635", "CPH2611 OP5D35L1 SM8550", "CPH2795 OP6135L1 SM8735", "SM-S918 dm3q SM8550", "SM-S928 e3q SM8650", "SM-S948 m3q SM8850",
+                        "SM-S931 pa1q SM8750", "SM-S938 pa3q SM8750", "24031PN0DC aurora SM8650", "24122RKC7 miro SM8750", "25102PCBEG myron SM8850"),
                 ports.devicesBlock());
     }
 
