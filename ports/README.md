@@ -1,7 +1,7 @@
 # Ports of the rooted mode
 
 The rooted mode (iOS 27 on the phone's own kernel, Android stopped while it runs) is offered on the phones that have a port
-here. A port is a data file: it says which phone it is for, what state it is in and what was tested. It holds no command and
+here (and, marked experimental, on a rooted phone with none that passes the hard checks: "A phone with no port" below). A port is a data file: it says which phone it is for, what state it is in and what was tested. It holds no command and
 no path to write to.
 
 ```
@@ -132,6 +132,28 @@ asoft-port-status-1: boot=ok touch=ok gpu3d=partial audio=untested wifi=untested
 one person's answer for one phone: read the issue's other lines and decide before changing a file. No serial, IMEI, MAC, phone
 number or account goes into the issue (a free line that looks like one is left out).
 
+## A phone with no port: a port the app makes up
+
+A rooted phone that has no port of its own (not in the app, not on GitHub) and passes the hard checks of a port request (pointer
+authentication, memory pages of 16 KB or smaller, an address space of 39 bits or more, system-call trapping, an Adreno GPU through
+KGSL, root; the engine's check plus one read of the GPU as root, the same evaluation `PortRequest.floors` makes) can start the
+rooted mode with a port the app builds in memory (`MadePort`). The rooted screen says so and asks first; the first question asks
+for root and reads the checks, nothing is changed. A phone that fails one keeps "Not supported on this phone yet", now naming the
+check; one that cannot show a check counts as not passed.
+
+- `[match]`: the phone's model (its longest leading part of 2 to 31 letters, digits, `_` and `-`), `ro.product.device`,
+  `ro.soc.model`. `[panel]`: the display's physical size, its highest refresh rate (24 to 240), scale 3. `[port]`: format 1, name
+  from the model, tier `experimental`, `tested_sdk = []`, `uses = ["soc/qcom/_family"]` on a Qualcomm SoC only, never a
+  vendor layer, never `reviewed`; the maintainer and runtime values the schema requires are placeholders the app never shows.
+  `[status]`: every row `untested`. No data tables of its own.
+- Its id is `auto/<device>` (the folder `auto` is for these only), its flags key is `auto/<device>-<soc>`, and a real port for the
+  same phone, built in or read later from GitHub, always wins. It is never in the lists of phones the mode is made for.
+- The Start question and the rooted screen say what is known (no port, nobody has run it on this model, the case temperature is
+  not read, touch may stay asleep after the screen slept, no calls, SMS or mobile data expected, a restart of the phone is the worst
+  expected). After a session on one (a failed start counts) the app asks "How did it go?" once when the rooted screen is next
+  shown; the answers lead into the report below, which says the port was made up and carries its `[match]`, `[panel]` and
+  `[port]` values, and then offers the port request. "Not now" ends the question for that session.
+
 ## flags.json: warn or stop a port without a new app
 
 When a port breaks with a new Android or a new app, a new APK is slow. `flags.json` on the `main` branch is read by the app
@@ -145,6 +167,14 @@ when a rooted Start is asked for (one plain GET of this file, a few seconds at m
   "Request a port update". `warn` shows a warning with "Try anyway".
 - It can only restrict. It cannot start a phone that has no port, cannot clear a `needs_update` that the port file has, and
   every other key is ignored. A text is one short line (300 characters).
+- **Ports the app makes up.** A rooted phone that has no port but passes the hard checks may start the mode with a port the app
+  makes up from the phone itself (section below). Two more keys address those, with the same `block` and `warn`:
+  `auto/all` for every made-up port, and `auto/<device>-<soc>` for one phone (`ro.product.device`, a hyphen, `ro.soc.model`, as
+  they are, case kept: `auto/OP594DL1-SM8650`). The folder `auto` is refused to a real port (the app and its tests), so these
+  keys cannot be a real port's. The phone's own entry wins over `auto/all` for the same part (`block`, `warn` each); a block
+  of either is shown before the app asks for root. A key after `auto/` is up to 63 characters (31 + hyphen + 31).
+  An app built before these keys read `auto/all` and short phone keys as entries that no port looks up (so they do nothing there),
+  and skip the longer ones; they never fail on them. They do count towards the file's 100 entries.
 - When it cannot be read (no network, a file that is not format 1) the flags of the port files in the app are what counts, and
   an earlier answer is not kept.
 - Once the cause is fixed, take the entry out; when the fix is in a port file, put `needs_update` away in the same change.

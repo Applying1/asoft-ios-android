@@ -116,6 +116,10 @@ final class PortCatalog {
             if (!f.getKey().startsWith("device/")) {
                 continue;
             }
+            if (f.getKey().startsWith(MadePort.FOLDER_PREFIX)) {
+                bad.add(f.getKey() + ": the folder " + MadePort.MAKER + " is the one of the ports the app makes up itself; a file may not be there");
+                continue;
+            }
             PortFile.Result r = PortFile.parse(f.getKey(), f.getValue(), schema, layers);
             for (String p : r.problems) {
                 bad.add(f.getKey() + ": " + p);
@@ -131,6 +135,15 @@ final class PortCatalog {
             ports.add(r.port);
         }
         return new PortCatalog(ports, bad);
+    }
+
+    /** The layer files of the build, by id (what a port the app makes up may use: soc/qcom/_family). Empty when the schema does not read. */
+    static Map<String, PortLayer> buildLayers() {
+        try {
+            return readLayers(PortSchema.parse(PortData.SCHEMA), buildFiles(), "", new ArrayList<String>());
+        } catch (IllegalArgumentException e) {
+            return new TreeMap<>();
+        }
     }
 
     /** The layer files among @files that read under @schema, by id; what is wrong with the others goes to @bad, each line after @from. */
@@ -183,6 +196,10 @@ final class PortCatalog {
             }
             if (!PortBundle.isBundlePath(path)) {
                 bad.add(from + path + ": the file is not in a place the format knows");
+                continue;
+            }
+            if (path.startsWith(MadePort.FOLDER_PREFIX)) {
+                bad.add(from + path + ": the folder " + MadePort.MAKER + " is the one of the ports the app makes up itself; a file may not be there");
                 continue;
             }
             if (formatIsNewer(f.getValue())) {

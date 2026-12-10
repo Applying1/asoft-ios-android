@@ -687,8 +687,19 @@ final class HostedPanel extends LinearLayout {
      */
     private void startWithRoot(StartChoice.Origin from) {
         RootedDevice.Phone phone = RootedDevice.here();
+        MadeUpFlow.restore(activity);
         String noPort = RootedDevice.whyNot(phone);
         if (noPort != null) {
+            if (RootedDevice.mayMakeUp(phone) && MadeUp.refusedFloors(phone) == null) {
+                // no port, and nothing known against the phone: the experimental way with a port made up from the phone itself
+                MadeUpFlow.offer(activity, () -> startWithRoot(from),
+                        from == StartChoice.Origin.SWITCH ? null : () -> {
+                            keep(StartChoice.afterFallback(from));
+                            startWithoutRoot();
+                        },
+                        text -> fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(text, from), from, false, true));
+                return;
+            }
             fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(noPort, from), from, false, true);
             return;
         }
@@ -732,15 +743,24 @@ final class HostedPanel extends LinearLayout {
     private void portDialog(String title, String text, PortFlags flags, StartChoice.Origin from, boolean tryAnyway) {
         AlertDialog.Builder b = new AlertDialog.Builder(activity).setTitle(title).setMessage(text);
         String why = flags.blocked() ? flags.needsUpdate : StartChoice.warnText(flags);
+        // a made-up port has no file to update: what is asked for is a port for the phone
+        final String ask = flags.port.auto ? StartChoice.REQUEST_PORT : StartChoice.REQUEST_UPDATE;
+        final Runnable request = () -> {
+            if (flags.port.auto) {
+                PortRequestFlow.forNewPort(activity);
+            } else {
+                PortRequestFlow.forUpdate(activity, flags.port, why);
+            }
+        };
         if (tryAnyway) {
             b.setPositiveButton(StartChoice.TRY_ANYWAY, (d, w) -> askRoot(from));
-            b.setNegativeButton(StartChoice.REQUEST_UPDATE, (d, w) -> PortRequestFlow.forUpdate(activity, flags.port, why));
+            b.setNegativeButton(ask, (d, w) -> request.run());
             b.setNeutralButton(StartChoice.CANCEL, null);
         } else if (from == StartChoice.Origin.SWITCH) {
-            b.setPositiveButton(StartChoice.REQUEST_UPDATE, (d, w) -> PortRequestFlow.forUpdate(activity, flags.port, why));
+            b.setPositiveButton(ask, (d, w) -> request.run());
             b.setNegativeButton(StartChoice.CANCEL, null);
         } else {
-            b.setPositiveButton(StartChoice.REQUEST_UPDATE, (d, w) -> PortRequestFlow.forUpdate(activity, flags.port, why));
+            b.setPositiveButton(ask, (d, w) -> request.run());
             b.setNegativeButton(StartChoice.START_WITHOUT_ROOT, (d, w) -> {
                 keep(StartChoice.afterFallback(from));
                 startWithoutRoot();

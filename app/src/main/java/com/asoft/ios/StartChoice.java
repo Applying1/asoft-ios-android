@@ -195,6 +195,14 @@ final class StartChoice {
      */
     static String portNote(PortFlags f) {
         List<String> parts = new ArrayList<>();
+        if (f.port.auto) {
+            // a port the app made up: its tier and its untested rows say nothing the note does not say better
+            parts.add(MadePort.NOTE);
+            if (f.warn != null) {
+                parts.add(MadePort.warnText(f.warn));
+            }
+            return String.join(" ", parts);
+        }
         if (f.port.fromGithub()) {
             parts.add(fetchedText(f.port));
         }
@@ -239,6 +247,9 @@ final class StartChoice {
     /** What a warning says: the maintainer's, then the Android version's. */
     static String warnText(PortFlags f) {
         List<String> parts = new ArrayList<>();
+        if (f.port.auto && f.warn != null) {
+            return MadePort.warnText(f.warn);
+        }
         if (f.warn != null) {
             parts.add("The maintainer of this phone's port (" + f.port.maintainer + ") warns: " + f.warn);
         }
@@ -266,6 +277,9 @@ final class StartChoice {
 
     /** The same for the flags of a phone: the reason may be the one in the flags file on GitHub, and then it says so. */
     static String blockedText(PortFlags f) {
+        if (f.port.auto) {
+            return MadePort.blockedText(f.needsUpdate);
+        }
         String text = "The maintainer of this phone's port (" + f.port.maintainer + ") marked it as not working with the current "
                 + "version: " + f.needsUpdate + "\n\nThe rooted mode does not start here until the port is updated. A port "
                 + "update request shows you what it would send before anything leaves the phone.";
