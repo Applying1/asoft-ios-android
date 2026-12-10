@@ -136,8 +136,8 @@ final class HostedPrefs {
     /**
      * The screen quality: fast (the default) has xnuhost draw iOS at two thirds of the panel (960 x 2080 at @2x on the S25
      * Ultra, where full is 1440 x 3120 at @3x): less for the GPU and the CPU to do, so the phone stays cooler and Android,
-     * which keeps running beside the guest here, keeps more room. It is xnuhost's own render=fast; the screen takes the
-     * frame's size from the engine's hello, so nothing else changes. Read when a run starts.
+     * which keeps running beside the guest here, keeps more room. It is xnuhost's own render=fast (HostedDisplay.Plan.sets
+     * adds it); the screen takes the frame's size from the engine's hello, so nothing else changes. Read when a run starts.
      */
     static boolean renderFast(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_RENDER_FAST, true);
@@ -168,14 +168,31 @@ final class HostedPrefs {
         return true;
     }
 
-    /** The "key=value" settings a run adds to xnuhost's command line for the screen quality (HostedRun.command's extraSets). */
-    static List<String> extraSets(boolean renderFast) {
-        List<String> sets = new ArrayList<>();
-        if (renderFast) {
-            sets.add("render=fast");
-        }
-        return sets;
+    private static final String KEY_DISPLAY_SIZE = "display-size", KEY_DISPLAY_ZOOM = "display-zoom";
+
+    /**
+     * The screen iOS 27 is drawn for (HostedDisplay): "auto", the screen the start is asked on (a foldable's inner or
+     * cover screen, whichever shows the app then), unless the user fixed a "WIDTHxHEIGHT". Read when a run starts.
+     */
+    static String displaySize(Context c) {
+        return HostedDisplay.cleanSize(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DISPLAY_SIZE, HostedDisplay.AUTO));
     }
+
+    static void setDisplaySize(Context c, String size) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DISPLAY_SIZE, HostedDisplay.cleanSize(size)).apply();
+    }
+
+    /** The size of iOS 27's interface on that screen, in percent (HostedDisplay.ZOOMS); 100 unless chosen. Read when a run starts. */
+    static int displayZoom(Context c) {
+        return HostedDisplay.clampZoom(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DISPLAY_ZOOM, HostedDisplay.DEFAULT_ZOOM));
+    }
+
+    static void setDisplayZoom(Context c, int percent) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_DISPLAY_ZOOM, HostedDisplay.clampZoom(percent)).apply();
+    }
+
+    /** What iOS 27's screen says when its picture was started for another screen than the one it is shown on (HostedScreenActivity). */
+    static final String OTHER_SCREEN_HINT = "iOS 27 was started for another screen size. Turn it off and start it again to fill this one.";
 
     /** A dev build's measuring runs: more arguments for xnuhost, one a line, in this file of the mode's folder. */
     static final String DEV_ARGS = "dev-args.txt";
