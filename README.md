@@ -23,7 +23,8 @@ phones other than ours ("no task process or thread").
 
 0.1.9.1 fixes the next start after Android closed the app under iOS 27 ("data is in use by another
 xnuhost"), carries the rooted-mode port for the Galaxy S23 Ultra, lets a rooted phone without a port
-try the mode, and adds ways to remove iOS 27 and the rooted copy from the phone.
+try the mode, adds ways to remove iOS 27 and the rooted copy from the phone, and draws iOS 27 for the
+phone's own screen, with a Display page for the screen size and the UI size (by itsAllexB).
 
 It is a research preview: iOS 16, iOS 26 and watchOS are slow next to a real iPhone, a setup takes
 hours, and some phones hit problems that are not solved yet (listed below). The app and this
