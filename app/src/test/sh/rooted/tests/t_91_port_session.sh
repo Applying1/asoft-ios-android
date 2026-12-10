@@ -37,10 +37,10 @@ test_T104() {
   _pf_refused empty "bin/port.conf is not usable (the file is empty)"
   pf_fresh
   pc_set thermal.skin '430 450'
-  _pf_refused bad_value "bin/port.conf is not usable (line 15: a character in the value"
+  _pf_refused bad_value "bin/port.conf is not usable (line 16: a character in the value"
   pf_fresh
   printf 'thermal.skin_hyst=20\n' >> "$STAGE/bin/port.conf"
-  _pf_refused twice "bin/port.conf is not usable (line 58: the key thermal.skin_hyst is there twice"
+  _pf_refused twice "bin/port.conf is not usable (line 59: the key thermal.skin_hyst is there twice"
   pf_fresh
   printf 'port.id=samsung/pa3q\r\n' > "$TW/crlf.conf"
   cat "$TW/crlf.conf" > "$STAGE/bin/port.conf"
@@ -127,7 +127,7 @@ test_T105() {
     sess_phone
     case $_how in
       missing) rm -f "$STAGE/bin/port.conf"; _w="the stage has no port.conf" ;;
-      bad) pc_set thermal.skin 'x y'; _w="bin/port.conf is not usable (line 15: " ;;
+      bad) pc_set thermal.skin 'x y'; _w="bin/port.conf is not usable (line 16: " ;;
       other) pc_set port.soc SM8650; _w="port.conf is for another phone" ;;
       link) rm -f "$STAGE/bin/port.conf"; ln -s "$TESTS/golden-s25.port.conf" "$STAGE/bin/port.conf"; _w="not a regular file of root's" ;;
     esac
@@ -153,7 +153,7 @@ test_T106() {
   cmp -s "$STAGE/bin/port.conf" "$STAGE/session/port.conf" || fail "session/port.conf is not the stage's file"
   assert_mode "$STAGE/control/port.conf" 600
   assert_mode "$STAGE/session/port.conf" 600
-  assert_contains "$OUT" "port.conf samsung/pa3q is copied to control/ and session/ (57 keys)"
+  assert_contains "$OUT" "port.conf samsung/pa3q is copied to control/ and session/ (58 keys)"
   assert_not_contains "$OUT" "do not know"
   assert_not_contains "$OUT" "is empty; what it names is skipped"
   assert_not_contains "$OUT" "is not in the file"
@@ -165,7 +165,7 @@ test_T106() {
   assert_rc 0
   assert_contains "$OUT" "keys these scripts do not know are ignored: zz.unknown yy.other"
   cmp -s "$STAGE/bin/port.conf" "$STAGE/session/port.conf" || fail "session/port.conf differs"
-  assert_eq 59 "$(wc -l < "$STAGE/session/port.conf" | tr -d ' ')"
+  assert_eq 60 "$(wc -l < "$STAGE/session/port.conf" | tr -d ' ')"
   # the copy is made before anything of Android is touched: the stage's folder after a session that could not
   # start has no half copy left to trust (a session that stops early rebuilds control/ and session/ next time)
   sess_reset
