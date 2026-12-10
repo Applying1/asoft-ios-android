@@ -320,7 +320,17 @@ final class PortRequest {
         if (level >= 3) {
             f = f.with(PortFacts.INIT, keepOrCount(f.section(PortFacts.INIT), "=running", "not_running"));
             f = f.with(PortFacts.HAL, keepOrCount(f.section(PortFacts.HAL), "registered=", "declared_only"));
-            notes.add("the init services that are not running and the HAL interfaces that are only declared were left out");
+            if (f.has(PortFacts.SERVICES)) {
+                int names = 0;
+                for (String l : f.section(PortFacts.SERVICES)) {
+                    if (!l.startsWith("more=")) {
+                        names++;
+                    }
+                }
+                f = f.with(PortFacts.SERVICES, java.util.Collections.singletonList("names=" + names));
+            }
+            notes.add("the init services that are not running and the HAL interfaces that are only declared were left out, and the "
+                    + "names of the other running init services became a count");
         }
         if (level >= 4) {
             f = f.only(PortFacts.REQUEST, PortFacts.PHONE, PortFacts.HOST, PortFacts.ROOT, PortFacts.CPU, PortFacts.DISPLAY,
@@ -559,7 +569,12 @@ final class PortRequest {
                 + "GPU's model, the display's modes, which of four system interfaces the phone has (Wi-Fi's supplicant, "
                 + "Bluetooth, the screen composer, the camera provider), the names and states of the init services for the "
                 + "composer, zygote and performance, the Wi-Fi interface's name, whether the kernel has QRTR, and whether "
-                + "about two dozen system files are there (only that they are there, never what is in them). It reads and "
+                + "about two dozen system files are there (only that they are there, never what is in them). It also reads "
+                + "the package name of the one app that is your home screen (no list of your apps), the names of the other "
+                + "init services that are running (up to " + PortProbe.MAX_SERVICES + " names of up to " + PortProbe.MAX_SERVICE_NAME
+                + " characters, without the ones every Android phone has; only names, never what they do), and where the touch "
+                + "driver is: whether /proc/touchpanel and /dev/xiaomi-touch exist, and the names (never what is in them) of "
+                + "the touch driver's entries that look like a wake, enable or gesture switch. It reads and "
                 + "does nothing else: it changes nothing and stops nothing.\n\n"
                 + "It never reads serial numbers, IMEI, phone numbers, SIM or account data, MAC addresses, Wi-Fi names, "
                 + "location, your apps or your files; any line that mentions them is dropped before you see it.\n\n"

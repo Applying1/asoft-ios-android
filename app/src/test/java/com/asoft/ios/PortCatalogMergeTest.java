@@ -151,7 +151,7 @@ public class PortCatalogMergeTest {
 
     @Test
     public void aFormatTheBuildDoesNotReadSaysToUpdateTheApp() throws IOException {
-        String future = xiaomi().replace("format     = 1", "format     = 2");
+        String future = xiaomi().replace("format     = 1", "format     = 3");
         PortCatalog c = merged(one(NEW, future));
         assertNull(c.find(phone("25010PN30G", "xuanyuan", "SM8750")));
         assertEquals(PortCatalog.UPDATE_THE_APP, c.refusalFor(phone("25010PN30G", "xuanyuan", "SM8750")));
@@ -159,6 +159,21 @@ public class PortCatalogMergeTest {
         assertNull(c.refusalFor(null));
         assertTrue(named(c, "the app needs an update"));
         assertEquals(11, c.ports.size());
+    }
+
+    @Test
+    public void aPortOfFormat2IsReadWithItsZoneAndOneOfFormat1MayNotHaveTheKey() throws IOException {
+        String two = xiaomi().replace("format     = 1", "format     = 2") + "\n[thermal]\nzone_skin = [\"quiet_therm\"]\n";
+        PortCatalog c = merged(one(NEW, two));
+        PortFile p = c.find(phone("25010PN30G", "xuanyuan", "SM8750"));
+        assertNotNull(c.problems.toString(), p);
+        assertEquals("2", p.conf.get("port.format"));
+        assertEquals("quiet_therm", p.conf.get("thermal.zone_skin"));
+        assertNull(c.refusalFor(phone("25010PN30G", "xuanyuan", "SM8750")));
+        // the key without the format: not read, and named (an app that reads format 1 only does the same, silently)
+        PortCatalog one = merged(one(NEW, two.replace("format     = 2", "format     = 1")));
+        assertNull(one.find(phone("25010PN30G", "xuanyuan", "SM8750")));
+        assertTrue(one.problems.toString(), named(one, "zone_skin is a key of format 2 and the file says format 1"));
     }
 
     @Test

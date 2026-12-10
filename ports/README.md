@@ -74,6 +74,13 @@ launcher = "com.sec.android.app.launcher"
 - A temperature step that is looser than the default (`thermal.skin`, `skin_on_power`, `soc`, `battery`) needs `reviewed =
   ["thermal"]` in `[port]`: a maintainer reads those in the pull request.
 - Nothing here is a command. A name that is not in the format needs a new format number and a change of the engine.
+- **Formats 1 and 2.** Format 2 is format 1 plus the keys the schema marks `since = 2` (today `thermal.zone_skin`: the thermal
+  zone types that are the case's temperature on a phone with no case node; `case_charger` and `case_board` win when they can be
+  read, else the hottest of the named zones counts; default none). A file that says `format = 1` may not carry such a key; a
+  port must say a format at least as high as any layer it uses; `port.conf` says the highest of them. Every port in `device/`
+  stays format 1 until someone has checked the key on the phone. An app of an older build refuses a file of format 2 with the
+  message to update the app (it never reads half of it), so a format-2 file can be pushed to the bundle without breaking it. The
+  bundle's and the flags' own `format` stay 1.
 
 `PortConf` (app) writes the resolved file, one `table.key=value` line per key in the schema's order, and the scripts and the engine
 read exactly that; a copy of the S25's is the test resource `app/src/test/resources/com/asoft/ios/s25-port.conf`.
@@ -95,7 +102,7 @@ the time it was read. So a port merged here reaches phones that already have the
   A pull request that changes a port file may change `bundle.json` with it (the port request check allows that).
 - **The schema never comes from the network.** Every file of the bundle is read with the schema the app was built with. A port
   or layer that does not read is ignored (the app's log names it), never used. A port of another `[port] format` than the app
-  reads gives the person the message to update the app.
+  reads (it reads 1 and 2) gives the person the message to update the app.
 - **`[port] revision`** (optional whole number, 1 to 100000, 1 when the file has none). A port read from GitHub is used when the
   app has no port for that phone's folder, or when its revision is higher than the port of the same folder that came with the
   app; with the same or a lower revision the app's own port stays. Raise the revision when you change a port that phones may

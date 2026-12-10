@@ -1203,12 +1203,12 @@ pf_args() {
 # port_load reads it). An empty key and a key that is not there both mean: this phone has no such thing, and the
 # feature is skipped with one log line. Nothing here names a phone.
 
-# port_known <key>: a key of the table of format 1 (an unknown key is ignored and named once in the log)
+# port_known <key>: a key of the table of formats 1 and 2 (an unknown key is ignored and named once in the log)
 port_known() {
   case $1 in
     port.format|port.id|port.device|port.soc) ;;
     panel.width|panel.height|panel.hz|panel.scale) ;;
-    thermal.zone_cpu|thermal.zone_gpu|thermal.zone_ddr|thermal.zone_xo|thermal.case_board|thermal.case_charger) ;;
+    thermal.zone_cpu|thermal.zone_gpu|thermal.zone_ddr|thermal.zone_xo|thermal.zone_skin|thermal.case_board|thermal.case_charger) ;;
     thermal.skin|thermal.skin_hyst|thermal.skin_on_power|thermal.soc|thermal.soc_hyst|thermal.battery) ;;
     thermal.battery_hyst|thermal.skin_step_from|thermal.step_util|thermal.heat|thermal.heat_hyst) ;;
     battery.cycle_node|battery.charge_limit|brightness.halve_at|sensors.als_name|sensors.als_scale) ;;
@@ -1269,8 +1269,8 @@ pf_port() {
   fi
   regular_roots "$pt_f" || pf_refuse "bin/port.conf is not a regular file of root's; set the mode up again"
   port_load "$pt_f" || pf_refuse "bin/port.conf is not usable ($PORT_ERR); set the mode up again"
-  if port_has port.format && [ "$(port_get port.format)" != 1 ]; then
-    pf_refuse "port.conf has format $(port_get port.format) and these scripts read format 1; update the app"
+  if port_has port.format && [ "$(port_get port.format)" != 1 ] && [ "$(port_get port.format)" != 2 ]; then
+    pf_refuse "port.conf has format $(port_get port.format) and these scripts read formats 1 and 2; update the app"
   fi
   pt_dev=$(getprop ro.product.device)
   pt_soc=$(getprop ro.soc.model)

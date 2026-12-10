@@ -189,6 +189,11 @@ final class PortFile {
                 bad.add("[port] uses two layers of the kind " + l.kind);
                 continue;
             }
+            if (l.format > PortSchema.formatOf(doc, PortSchema.Kind.DEVICE)) {
+                // a build that reads only the lower format would read this file's layer as its own older one: half of it
+                bad.add("[port] uses " + id + ", a layer of format " + l.format + ", so [port] format must be " + l.format + " too");
+                continue;
+            }
             kinds.add(l.kind);
             used.add(l);
         }

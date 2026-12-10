@@ -237,12 +237,12 @@ final class PortCatalog {
         return null;
     }
 
-    /** True when the text's [port] format is a whole number above the one this build reads. */
+    /** True when the text's [port] format is a whole number above the highest one this build reads (PortSchema.FORMAT). */
     private static boolean formatIsNewer(String text) {
         try {
             Map<String, Object> port = PortToml.parse(text).table("port");
             Object format = port == null ? null : port.get("format");
-            return format instanceof Long && (Long) format > 1;
+            return format instanceof Long && (Long) format > PortSchema.FORMAT;
         } catch (IllegalArgumentException e) {
             return false;
         }

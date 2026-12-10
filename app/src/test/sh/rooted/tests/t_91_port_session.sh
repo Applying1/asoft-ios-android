@@ -76,14 +76,19 @@ test_T104() {
   pf_fresh
   ph_port s24
   _pf_refused s25_with_s24_file "port.conf is for another phone"
-  # the format: another one is refused, none is read as 1; an unknown key is ignored (the answer is the same)
+  # the format: 1 and 2 are read, another one is refused, none is read as 1; an unknown key is ignored (the answer is the same)
   pf_fresh
   run_pf
   assert_rc 0
   _good_answer=$OUT
   pf_fresh
   pc_set port.format 2
-  _pf_refused format_2 "port.conf has format 2 and these scripts read format 1; update the app"
+  run_pf
+  assert_rc 0 "format 2"
+  assert_eq "$_good_answer" "$OUT" "format 2: the same answer"
+  pf_fresh
+  pc_set port.format 3
+  _pf_refused format_3 "port.conf has format 3 and these scripts read formats 1 and 2; update the app"
   pf_fresh
   pc_del port.format
   run_pf

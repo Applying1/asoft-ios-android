@@ -419,6 +419,7 @@ public class PortConfTest {
         assertEquals("heavy,trapping,sleeping", d.get("thermal.skin_step_from"));
         assertEquals("100,100,100,100", d.get("thermal.step_util"));
         assertEquals("", d.get("thermal.heat"));
+        assertEquals("no zone is the case's sensor unless a port says so", "", d.get("thermal.zone_skin"));
         assertEquals("5", d.get("thermal.heat_hyst"));
         assertEquals("1000", d.get("sensors.als_scale"));
         assertEquals("hidl", d.get("bluetooth.hal"));
