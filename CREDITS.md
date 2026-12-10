@@ -78,6 +78,10 @@ fix's commit names. Names are GitHub logins. Everyone who sent a "works" report 
   later, guards for zero-size screens and for a setup screen that is closing, scrolling Logs buttons
   (#391, #392, #393, #395, in 0.1.8). Pause after this step, typing the pairing code in the app, the
   saves screen and the app category are ideas from #371 and #372, written anew for 0.1.8.
+- [southstar21dev](https://github.com/southstar21dev): the rooted mode's port for the Galaxy S23 Ultra,
+  written and run on their own phone, with what was seen in it (#694).
+- [poohpiggy](https://github.com/poohpiggy): the credits screen and the hosted bar take their text from
+  strings.xml, the first step towards translations (#715).
 - [YMGPwcca](https://github.com/YMGPwcca): two display fixes made in OneiOS that iOS 27's engine carries
   as they are since 0.1.8 (the test square's damage in one flush a frame, no takeover in the
   non-disruptive display test; OneiOS b01f14ac, 7f66b7a6).
@@ -149,6 +153,7 @@ Ran a test build on their own phone and sent the result back:
 | An Android emulator on a PC is told plainly instead of a helper's exit 127 | 0.1.8 | khrab4650-cell (#574) |
 | The update check stays quiet when GitHub rate-limits a shared address | 0.1.8 | vaiayan585-lab (#563) |
 | iOS 27 without root no longer panics a few minutes after Start (Linux's limit on a process's mappings, which the app cannot raise) | 0.1.9 | Jekite1 (#652), Ivan-Malinovski (#653), AthenaDH (#654), zaidanfaiz (#657, whose log named the limit), MattTheTekie (#658), lastsoldi (#659), Edoardo001 (#662), paullovinicius (#663), flloyd401-jpg (#664), mls0x1 (#666), tahirwrth (#669), tototomi9000-art (#670), banks047 (#671), milankkk (#672), babyharpsea (#673), Daexxxx (#675), MutzelKater (#676), qabih (#680), blackeyeson (#681) |
+| iOS 27 left running by an earlier run of the app ("data is in use by another xnuhost") is found and ended before a Start, and iOS 27 ends with the app | next | be3uchii (#698), Giolaboman (#702), milkywayfarer (#731), kaustik-t (#732) |
 | Windows: a stop when the GPU is lost | 0.3.1 | senna1992 (asoft-ios #12) |
 | Windows: WSL without a distro counts as installed | 0.3.1 | stormerxd (asoft-ios #6), cchunk357 (asoft-ios #11) |
 | Windows: the disk check repeats until it is clean | 0.3.1 | Superedsyt (asoft-ios #13) |

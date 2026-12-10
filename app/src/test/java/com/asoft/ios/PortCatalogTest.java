@@ -124,7 +124,7 @@ public class PortCatalogTest {
             uses += p.contains("uses vendor/samsung-oneui/rom, which is not there") ? 1 : 0;
         }
         assertTrue(c.problems.toString(), layerNamed);
-        assertEquals("each phone that uses the layer says so", 4, uses);
+        assertEquals("each phone that uses the layer says so", 5, uses);
     }
 
     @Test
