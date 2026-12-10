@@ -144,7 +144,7 @@ public class WorksIntakeToolTest {
         r = run(py, d, ios27("SM8650", "x").replace("900 MB", "1000 MB"), "Works: Samsung SM-S928U (SM8650, Turnip Adreno (TM) 750): iOS 27");
         assertEquals(r[2], "0", r[0]);
         json = read(new File(d, "devices.json"));
-        assertTrue(json, json.contains("eight reports:"));
+        assertTrue(json, json.contains("nine reports:"));
         assertTrue(json, json.contains("thermal status critical; free memory went down to 1000 MB. A OnePlus PJD110"));
         assertEquals("0", check(py, d)[0]);
     }
