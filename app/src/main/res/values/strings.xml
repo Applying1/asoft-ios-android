@@ -10,6 +10,7 @@
     <!-- Common -->
     <string name="common_home_back">‹ Home</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
 
     <!-- Credits -->
     <string name="credits_title">Credits</string>
@@ -30,4 +31,47 @@
     <string name="hosted_bar_off_title">Turn iOS 27 off?</string>
     <string name="hosted_bar_off_message">iOS 27 is ended the way a power-off ends it: its apps close and its storage is synced. What is open in iOS is lost; the next start boots.</string>
     <string name="hosted_bar_off_confirm_button">Turn off</string>
+
+    <!-- Logs screen. Report text, the GPU check's own summary and the app's log lines stay English. -->
+    <string name="logs_title">Logs</string>
+    <string name="logs_intro_body">What the app kept when something went wrong, newest first, and the logs of the system that runs now: the guest\'s console and QEMU\'s own output, readable at any time, not only after a failure. Nothing is sent by itself: Share and Report on GitHub show you the text first; paths inside the app are shortened and nothing personal is in it.</string>
+    <string name="logs_empty_body">Nothing went wrong so far: no records.</string>
+    <string name="logs_app_logs_title">The app\'s own logs</string>
+    <string name="logs_app_log_title">App log</string>
+    <string name="logs_app_log_body">What the app decided and why: starts, saves, setups</string>
+    <string name="logs_app_log_empty_message">empty</string>
+    <string name="logs_app_log_meta_body">Its newest part: what the app decided and why (starts, saves, setups, the helper VM).</string>
+    <string name="logs_gpu_check_title">GPU check</string>
+    <string name="logs_gpu_check_passed_message">passed</string>
+    <string name="logs_gpu_check_failed_message">not passed</string>
+    <string name="logs_system_logs_title">The system\'s logs</string>
+    <string name="logs_loading_body">Loading…</string>
+    <string name="logs_record_kind_guest_body">a guest\'s end</string>
+    <string name="logs_record_kind_setup_body">a setup that stopped</string>
+    <string name="logs_record_kind_app_body">the app\'s own end</string>
+    <!-- %1$s and %2$s: sizes, as RunLogs.size() gives them -->
+    <string name="logs_run_tail_body">the last %1$s of %2$s</string>
+    <string name="logs_gone_toast">This log is gone</string>
+    <string name="logs_share_button">Share</string>
+    <string name="logs_share_file_button">Share as a file</string>
+    <string name="logs_refresh_button">Refresh</string>
+    <string name="logs_report_button">Report on GitHub</string>
+    <string name="logs_delete_button">Delete</string>
+    <string name="logs_delete_title">Delete this record?</string>
+    <string name="logs_delete_message">It cannot be shared or reported afterwards.</string>
+    <string name="logs_delete_all_button">Delete all records</string>
+    <plurals name="logs_delete_all_title">
+        <item quantity="one">Delete all %1$d record?</item>
+        <item quantity="other">Delete all %1$d records?</item>
+    </plurals>
+    <string name="logs_delete_all_message">They cannot be shared or reported afterwards. The app\'s log and the GPU check stay.</string>
+    <string name="logs_delete_all_confirm_button">Delete all</string>
+    <string name="logs_gpu_unsupported_title">This GPU is not supported yet</string>
+    <string name="logs_gpu_issues_button">See the GPU issues</string>
+    <!-- %1$s: the GPU family, as CrashText.gpuFamily() gives it -->
+    <string name="logs_gpu_family_issues_button">See the %1$s issues</string>
+    <string name="logs_report_anyway_button">Report anyway</string>
+    <string name="logs_nothing_title">Nothing to report</string>
+    <string name="logs_nothing_message">This log holds only routine lines: no error, no stop. If something went wrong anyway, describe it in words.</string>
+    <string name="logs_describe_button">Describe it</string>
 </resources>
