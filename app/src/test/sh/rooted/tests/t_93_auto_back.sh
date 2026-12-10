@@ -220,6 +220,29 @@ test_T134() {
   assert_trace_count '^PROP ctl.restart zygote_acme$' 1
   assert_no_trace '^PROP ctl.restart zygote_next$'
   assert_out_contains "second zygote: zygote_acme (from the port's back.zygote_extra)"
+  # the port names one that did not run at the switch (another Android version than the port's): the phone's own is used
+  for _how in stopped unknown; do
+    ret_reset
+    ret_session
+    pc_set back.zygote_extra zygote_acme "$(_rp_ctl)"
+    add_proc 3000 zygote_next zygote_next
+    _rp_base_prop init.svc.zygote_next running
+    [ $_how = unknown ] || _rp_base_prop init.svc.zygote_acme stopped
+    ret_run app
+    assert_inplace "$_how"
+    assert_trace_count '^PROP ctl.restart zygote_next$' 1
+    assert_no_trace '^PROP ctl.restart zygote_acme$'
+    assert_out_contains "second zygote: the port's back.zygote_extra 'zygote_acme' was not running at the switch; the baseline is searched instead" "$_how"
+    assert_out_contains "second zygote: zygote_next (from a zygote service that ran at the switch (base/props))" "$_how"
+  done
+  # ... and no other one ran either: none, said with the port's name
+  ret_reset
+  ret_session
+  pc_set back.zygote_extra zygote_acme "$(_rp_ctl)"
+  ret_run app
+  assert_inplace
+  assert_no_trace '^PROP ctl.restart zygote_acme$'
+  assert_out_contains "second zygote: the port's 'zygote_acme' did not run at the switch and no other one did; no second zygote"
   # not running at the switch, zygote and zygote_secondary themselves, other names, a bad shape: none; the log says so
   ret_reset
   ret_session

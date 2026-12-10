@@ -1151,12 +1151,12 @@ one line. One line says which file was read and what was taken from it.
 - `back.restart_services` (at most 6): R-7.25's loop restarts each that was `running` in `base/props`, then
   `media.tuner` (which is Android's own and stays in the script).
 - `back.zygote_extra` (one service name): R-7.28's second zygote; restarted when a process of that name exists and
-  `base/props` had its `init.svc.<name>` `running`. Not there or empty: R-15.8a.
+  `base/props` had its `init.svc.<name>` `running`. Not there, empty or not running at the switch: R-15.8a.
 - `back.launcher` (one package name): R-7.29's launcher process counts as up, when the activity service does not answer,
   only for this package. Not there or empty: R-15.8a.
 - `clocks.cpu_limit_dir`, `clocks.gpu_cap`, `gpu.sysfs`: R-15.6.
 
-R-15.8a What the baseline gives where the port gives nothing (`return_detect`, at the end of the reader, with a port file or without one): `back.launcher` empty, absent or without a usable file: the package of `base/launcher` (R-6.14a) when it still has the plain shape (else one line says it is left out), else no launcher check. `back.zygote_extra` empty, absent or without a usable file: the first service, in `base/props` order, whose `init.svc.<name>` was `running`, whose name starts with `zygote`, is not `zygote` or `zygote_secondary` and has the shape of a service name; later ones are named and left out; none: no second zygote. The port's values win where they are given. One line each says which value is used and where it came from (`the port's back.launcher`, `the home app recorded at the switch (base/launcher)`, `the port's back.zygote_extra`, `a zygote service that ran at the switch (base/props)`) or that there is none. These values are used from then on exactly as the port's would be (R-7.25a leaves them alone, R-7.28 restarts the zygote, R-7.29 counts the launcher).
+R-15.8a What the baseline gives where the port gives nothing (`return_detect`, at the end of the reader, with a port file or without one): `back.launcher` empty, absent or without a usable file: the package of `base/launcher` (R-6.14a) when it still has the plain shape (else one line says it is left out), else no launcher check. `back.zygote_extra` empty, absent or without a usable file: the first service, in `base/props` order, whose `init.svc.<name>` was `running`, whose name starts with `zygote`, is not `zygote` or `zygote_secondary` and has the shape of a service name; later ones are named and left out; none: no second zygote. The port's values win where they are given, except a `back.zygote_extra` whose `init.svc.<name>` was not `running` in `base/props` (a port written on another Android version or ROM): one line says so and it counts as not given, so the baseline is searched. One line each says which value is used and where it came from (`the port's back.launcher`, `the home app recorded at the switch (base/launcher)`, `the port's back.zygote_extra`, `a zygote service that ran at the switch (base/props)`) or that there is none. These values are used from then on exactly as the port's would be (R-7.25a leaves them alone, R-7.28 restarts the zygote, R-7.29 counts the launcher).
 
 R-15.9 Names. No script names a node, service, package or interface that belongs to one make of phone, except: the names of files inside the folders the port file gives (`cpufreq_max_limit`, `cpufreq_min_limit`,
 `limit_stat`, `max_gpuclk`, `gpu_available_frequencies`, `thermal_pwrlevel`); the generic kernel and Android names the
@@ -1241,7 +1241,7 @@ the same text with its three id lines for the S24; a made-up make "acme" has nod
   is used when the port's key is absent, empty or there is no port file, each said with its source; a recorded value of a
   bad shape is left out and said; none from either: no check (F-24 at 180 s).
 - T-134 The second zygote from the baseline (R-15.8a) with the key absent, empty and with no port file: restarted once
-  before `netd`; the port's name wins; not running at the switch, `zygote_secondary`, other names and a bad shape give none;
+  before `netd`; the port's name wins when it ran at the switch, else the baseline's is used (none there: none, said with the port's name); not running at the switch, `zygote_secondary`, other names and a bad shape give none;
   with two, the first is used and the other named.
 - T-135 to T-138 The sweep (R-7.28a): a stopped non-oneshot service is started after zygote and before the return ends,
   with a line; a oneshot (also when another file defines it plain), one without a definition, one stopped at the switch,

@@ -1365,8 +1365,9 @@ base_running() {
 
 # return_detect: R-15.8a. What the port file does not name, from the baseline: RP_LAUNCHER (the home app the session
 # recorded in base/launcher) and RP_ZEXTRA (one init service whose name starts with zygote, other than zygote and
-# zygote_secondary, that was running at the switch). The port's values win. Needs only the baseline, so it runs with a
-# port file and without. Never a reason to stop.
+# zygote_secondary, that was running at the switch). The port's values win, except a back.zygote_extra that was not
+# running at the switch: that one counts as not named. Needs only the baseline, so it runs with a port file and
+# without. Never a reason to stop.
 return_detect() {
   RP_LSRC=
   RP_ZSRC=
@@ -1383,6 +1384,14 @@ return_detect() {
     fi
   else
     say "launcher check: the port names no launcher and none was recorded at the switch; no launcher check"
+  fi
+  rd_named=
+  if [ -n "$RP_ZEXTRA" ] && [ "$(baseline_prop "init.svc.$RP_ZEXTRA")" != running ]; then
+    # the port names a service this phone did not run at the switch (another Android version or ROM than the port's):
+    # R-7.28 would skip it, and the phone's own second zygote would never be looked for
+    say "second zygote: the port's back.zygote_extra '$RP_ZEXTRA' was not running at the switch; the baseline is searched instead"
+    rd_named=$RP_ZEXTRA
+    RP_ZEXTRA=
   fi
   if [ -n "$RP_ZEXTRA" ]; then
     RP_ZSRC="the port's back.zygote_extra"
@@ -1412,6 +1421,8 @@ $(base_running)
 RD_EOF
     if [ -n "$RP_ZEXTRA" ]; then
       say "second zygote: $RP_ZEXTRA (from $RP_ZSRC)"
+    elif [ -n "$rd_named" ]; then
+      say "second zygote: the port's '$rd_named' did not run at the switch and no other one did; no second zygote"
     else
       say "second zygote: the port names none and none ran at the switch; no second zygote"
     fi
