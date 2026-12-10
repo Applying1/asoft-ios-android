@@ -1312,7 +1312,7 @@ port_prepare_wd() {
     fi
   done
   WD_ITEMS=${WD_ITEMS# }
-  if [ -z "$WD_ITEMS" ]; then say "port.conf: no watchdog device is named; none is fed"; fi
+  if [ -z "$WD_ITEMS" ]; then say "port.conf: no watchdog device is named; only what system_server holds of /dev/watchdog and /dev/softdog is fed"; fi
   return 0
 }
 
@@ -1893,16 +1893,22 @@ start_bootscreen() {
   return 0
 }
 
-# record_softdog_nodes: R-6.6.2, before system_server's descriptors vanish
+# record_softdog_nodes: R-6.6.2, before system_server's descriptors vanish. A port file that names no watchdog device
+# (the port the app makes up for a phone without one) leaves the search to the two usual names: what system_server
+# holds of them is recorded and fed, so that the phone's software watchdog does not run out under the guest (R-15.7).
 record_softdog_nodes() {
   rs_all=
+  rs_names=$WD_ITEMS
+  if [ -z "$rs_names" ]; then rs_names="/dev/watchdog /dev/softdog"; fi
   for rs_pid in $(pidof system_server 2> /dev/null); do
     for rs_fd in "$TR/proc/$rs_pid/fd"/*; do
       [ -L "$rs_fd" ] || continue
       rs_t=$(readlink "$rs_fd" 2> /dev/null)
-      for rs_i in $WD_ITEMS; do
+      for rs_i in $rs_names; do
         case $rs_t in
-          "$rs_i"*) rs_all="$rs_all$rs_t$NL"; break ;;
+          "$rs_i"*)
+            if [ -n "$WD_ITEMS" ] || port_dev_ok "$rs_t"; then rs_all="$rs_all$rs_t$NL"; fi
+            break ;;
         esac
       done
     done
@@ -2022,8 +2028,12 @@ step_three() {
   if [ -n "$WD_ITEMS" ]; then
     feed_watchdogs_once
     spawn_helper feeder /dev/null --feed
+  elif [ -s "$CONTROL/softdog_nodes" ]; then
+    say "no watchdog device is named in the port file; system_server held $(tr '\n' ' ' < "$CONTROL/softdog_nodes"): fed"
+    feed_watchdogs_once
+    spawn_helper feeder /dev/null --feed
   else
-    say "no watchdog device is named in the port file: none is fed and no feeder is started"
+    say "no watchdog device is named in the port file and system_server held none: none is fed and no feeder is started"
   fi
   say "zygote is $(getprop init.svc.zygote); system_server: $(pidof system_server 2> /dev/null || printf gone); surfaceflinger is kept"
   check_return "the guest was started"

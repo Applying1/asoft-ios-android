@@ -359,19 +359,43 @@ test_T109() {
 reg T-109 session_port_clock_keys
 
 test_T110() {
-  # watchdog.devices: empty and absent: nothing is fed, no feeder is started, nothing is recorded; one line says so
+  # watchdog.devices: empty and absent (the port the app makes up): what system_server holds of the two usual names is
+  # recorded and fed, nothing else; one line says so
   for _how in empty absent; do
     sess_reset
     sess_phone
     if [ $_how = empty ]; then pc_set watchdog.devices ''; else pc_del watchdog.devices; fi
     run_sess
     assert_rc 0 "$_how"
+    assert_file_eq "$STAGE/control/softdog_nodes" "/dev/watchdog"
+    assert_trace_order '^PROP ctl.stop zygote$' '^WRITE /dev/watchdog V$' '^SPAWN feeder '
+    assert_no_trace '^WRITE /dev/softdog' "$_how"
+    assert_contains "$OUT" "no watchdog device is named in the port file; system_server held /dev/watchdog : fed" "$_how"
+  done
+  # ... and a phone whose system_server holds neither: nothing is fed, no feeder is started, nothing is recorded
+  for _how in empty absent; do
+    sess_reset
+    sess_phone
+    rm -f "$T/proc/1500/fd/3"
+    if [ $_how = empty ]; then pc_set watchdog.devices ''; else pc_del watchdog.devices; fi
+    run_sess
+    assert_rc 0 "$_how"
     assert_no_trace '^WRITE /dev/(watchdog|softdog)' "$_how"
     assert_no_trace '^SPAWN feeder ' "$_how"
     assert_eq 0 "$(size_of "$STAGE/control/softdog_nodes")" "$_how: nothing recorded"
-    assert_contains "$OUT" "no watchdog device is named in the port file: none is fed and no feeder is started" "$_how"
+    assert_contains "$OUT" "no watchdog device is named in the port file and system_server held none: none is fed and no feeder is started" "$_how"
     assert_trace_order '^SPAWN stop-loop ' '^SPAWN usb-watch ' '^SPAWN inner '
   done
+  # a held node whose name is not /dev/<name> is not taken by the search
+  sess_reset
+  sess_phone
+  rm -f "$T/proc/1500/fd/3"
+  put_link '/dev/watchdog/x' "$T/proc/1500/fd/3"
+  pc_set watchdog.devices ''
+  run_sess
+  assert_rc 0
+  assert_eq 0 "$(size_of "$STAGE/control/softdog_nodes")" "odd name: nothing recorded"
+  assert_no_trace '^SPAWN feeder '
   # one device only: that one is fed and recorded, the other is not
   sess_reset
   sess_phone
@@ -410,9 +434,9 @@ test_T110() {
   pc_set watchdog.devices /dev/ab,/etc/x
   run_sess
   assert_rc 0
-  assert_no_trace '^WRITE /dev/'
-  assert_no_trace '^SPAWN feeder '
-  assert_contains "$OUT" "port.conf: no watchdog device is named; none is fed"
+  assert_trace_count '^WRITE /dev/watchdog V$' 1
+  assert_no_trace '^WRITE /dev/(ab|softdog)'
+  assert_contains "$OUT" "port.conf: no watchdog device is named; only what system_server holds of /dev/watchdog and /dev/softdog is fed"
 }
 reg T-110 session_port_watchdog_key
 

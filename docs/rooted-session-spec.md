@@ -1134,8 +1134,10 @@ R-15.7 Watchdogs. `watchdog.devices` replaces the two fixed names of R-6.6.2, R-
 descriptor target of system_server when it starts with one of the devices (`<device>*`). R-6.6.10 and the feeder write
 `V` to each device of the list (in the file's order), then to each recorded node. The feeder's second list (the kernel's
 active software watchdogs, R-6.23) is kept, and runs only when the key names at least one device. With no device named
-(empty, absent, or every item of the wrong shape): nothing is recorded, nothing is written, no feeder is started, and
-one line says so. The feeder reads the session's copy (`control/port.conf`), else the stage's file; when neither is
+(empty, absent, or every item of the wrong shape; the port the app makes up names none): R-6.6.2 searches with the two
+usual names, `/dev/watchdog` and `/dev/softdog`, and records only targets of the shape `/dev/<name>`; what was recorded
+gets `V` and the feeder (list 1 only), and one line says so. When system_server held neither: nothing is recorded,
+nothing is written, no feeder is started, and one line says so. The feeder reads the session's copy (`control/port.conf`), else the stage's file; when neither is
 usable it feeds only the nodes recorded in `softdog_nodes` and says so on its output.
 
 R-15.8 The return reads `control/port.conf`, else `bin/port.conf` (R-7: before step 1, after the lock and the guard are
