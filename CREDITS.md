@@ -82,6 +82,9 @@ fix's commit names. Names are GitHub logins. Everyone who sent a "works" report 
   written and run on their own phone, with what was seen in it (#694).
 - [poohpiggy](https://github.com/poohpiggy): the credits screen and the hosted bar take their text from
   strings.xml, the first step towards translations (#715).
+- [itsAllexB](https://github.com/itsAllexB): iOS 27's Display page (the screen in use, a custom size,
+  the UI size), so iOS 27 fills a phone of another shape and a foldable's inner screen, and a denser
+  Home swipe, written and run on their Galaxy Z Fold 7 (#782).
 - [YMGPwcca](https://github.com/YMGPwcca): two display fixes made in OneiOS that iOS 27's engine carries
   as they are since 0.1.8 (the test square's damage in one flush a frame, no takeover in the
   non-disruptive display test; OneiOS b01f14ac, 7f66b7a6).
