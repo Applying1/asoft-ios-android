@@ -153,7 +153,7 @@ Ran a test build on their own phone and sent the result back:
 | An Android emulator on a PC is told plainly instead of a helper's exit 127 | 0.1.8 | khrab4650-cell (#574) |
 | The update check stays quiet when GitHub rate-limits a shared address | 0.1.8 | vaiayan585-lab (#563) |
 | iOS 27 without root no longer panics a few minutes after Start (Linux's limit on a process's mappings, which the app cannot raise) | 0.1.9 | Jekite1 (#652), Ivan-Malinovski (#653), AthenaDH (#654), zaidanfaiz (#657, whose log named the limit), MattTheTekie (#658), lastsoldi (#659), Edoardo001 (#662), paullovinicius (#663), flloyd401-jpg (#664), mls0x1 (#666), tahirwrth (#669), tototomi9000-art (#670), banks047 (#671), milankkk (#672), babyharpsea (#673), Daexxxx (#675), MutzelKater (#676), qabih (#680), blackeyeson (#681) |
-| iOS 27 left running by an earlier run of the app ("data is in use by another xnuhost") is found and ended before a Start, and iOS 27 ends with the app | next | be3uchii (#698), Giolaboman (#702), milkywayfarer (#731), kaustik-t (#732) |
+| iOS 27 left running by an earlier run of the app ("data is in use by another xnuhost") is found and ended before a Start, and iOS 27 ends with the app | 0.1.9.1 | be3uchii (#698), Giolaboman (#702), milkywayfarer (#731), kaustik-t (#732) |
 | Windows: a stop when the GPU is lost | 0.3.1 | senna1992 (asoft-ios #12) |
 | Windows: WSL without a distro counts as installed | 0.3.1 | stormerxd (asoft-ios #6), cchunk357 (asoft-ios #11) |
 | Windows: the disk check repeats until it is clean | 0.3.1 | Superedsyt (asoft-ios #13) |
