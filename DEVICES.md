@@ -4,7 +4,7 @@ The phones people have run a guest on, with what they saw. One list per guest: o
 A row is about a chip (SoC), so it also speaks for other phones with the same chip (iOS 27 is the exception, below).
 
 <details>
-<summary><b>iOS 27 (native, experimental)</b>: 6 chips, 15 phones</summary>
+<summary><b>iOS 27 (native, experimental)</b>: 6 chips, 17 phones</summary>
 
 Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with an Adreno GPU. Phones of one chip differ (speed, heat, a foldable's touch), so a report is wanted from every phone model: the app offers it unless your model is named here.
 
@@ -12,10 +12,10 @@ Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with 
 | --- | --- | --- | --- |
 | Samsung SM-S938B | SM8750 | Adreno 830 | Galaxy S25 Ultra. |
 | Samsung SM-S928B | SM8650 | Adreno 750 | Seven reports: iOS 27 ran 19 min on Android 17 with 4 GB; first picture after 1 min 21 s; free memory went down to 1101 MB. A Samsung SM-S928U: ran 21 min on Android 17 with 4 GB; first picture after 1 min 11 s; the phone reached thermal status critical; free memory went down to 1801 MB. A OnePlus PJD110: ran 11 min on Android 16 with 4 GB; first picture after 2 min; free memory went down to 2097 MB; the reporter calls it quite laggy. An OPPO OPD2402: ran 21 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1120 MB. A OnePlus CPH2581: ran 20 min on Android 17 with 4 GB; first picture after 1 min 15 s; the phone reached thermal status severe; free memory went down to 2080 MB; the reporter calls it laggy. A Nubia NX721J: ran 21 min on Android 15 with 4 GB; first picture after 55 s; free memory went down to 1273 MB. |
-| Samsung SM-F971B | SM8850 | Adreno 840 | Three reports: iOS 27 ran 17 min on Android 17 with 4 GB; first picture after 42 s; the phone reached thermal status severe; free memory went down to 1614 MB; touches are stretched sideways on the wide inner screen. A Samsung SM-F776U: ran 32 min on Android 17 with 4 GB; first picture after 34 s; free memory went down to 813 MB. A Samsung SM-F976B: ran 12 min on Android 17 with 4 GB; first picture after 45 s; the phone reached thermal status severe; free memory went down to 3671 MB. |
+| Samsung SM-F971B | SM8850 | Adreno 840 | Four reports: iOS 27 ran 17 min on Android 17 with 4 GB; first picture after 42 s; the phone reached thermal status severe; free memory went down to 1614 MB; touches are stretched sideways on the wide inner screen. A Samsung SM-F776U: ran 32 min on Android 17 with 4 GB; first picture after 34 s; free memory went down to 813 MB. A Samsung SM-F976B: ran 12 min on Android 17 with 4 GB; first picture after 45 s; the phone reached thermal status severe; free memory went down to 3671 MB. A Samsung SM-S948U: ran 16 min on Android 17 with 4 GB; first picture after 46 s; free memory went down to 827 MB. |
 | Asus ASUS_AI2302 | SM8550 | Adreno 740 | One report: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s; free memory went down to 405 MB. |
 | Motorola razr plus 2023 | SM8475 | Adreno 725 | Two reports: iOS 27 ran 11 min on Android 16 with 3 GB; first picture after 1 min 26 s; the phone reached thermal status severe; free memory went down to 270 MB; the reporter calls it very slow. A Realme RMX3709: ran 28 min on Android 16 with 4 GB; first picture after 4 min 18 s; free memory went down to 2468 MB. |
-| Samsung SM-F966B | SM8750 | Adreno 830 | Two reports: iOS 27 ran 12 min on Android 17 with 4 GB; first picture after 56 s; free memory went down to 997 MB. A Sony XQ-FS72: ran 10 min on Android 17 with 4 GB; first picture after 1 min 29 s; free memory went down to 275 MB. |
+| Samsung SM-F966B | SM8750 | Adreno 830 | Three reports: iOS 27 ran 12 min on Android 17 with 4 GB; first picture after 56 s; free memory went down to 997 MB. A Sony XQ-FS72: ran 10 min on Android 17 with 4 GB; first picture after 1 min 29 s; free memory went down to 275 MB. A OnePlus CPH2649: ran 21 min on Android 17 with 4 GB; first picture after 49 s; free memory went down to 1418 MB; the reporter calls it super slow. |
 
 </details>
 
