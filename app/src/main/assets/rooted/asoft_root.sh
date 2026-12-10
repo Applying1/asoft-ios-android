@@ -2,7 +2,7 @@
 # asoft_root.sh: the root script of ASoftware iOS's rooted mode (specification section 4).
 # It is run by the launcher, as root, with one verb and its arguments. It parses them, answers in the
 # line format of R-4.2 and starts the session script or the return script; it holds no session logic.
-# Verbs: setup status put preflight start return logs logfile runtime image-list store-fix.
+# Verbs: setup status put preflight start return logs logfile runtime image-list store-fix remove.
 #
 # Answer lines on standard output, nothing else:
 #   @@STEP text     @@RESULT row     | data row     and exactly one closing line:
@@ -887,7 +887,7 @@ port_node_ok() {
 # LAYER-END
 
 # R-14.1 says where runtime, image and Data store are; app_load (the layer) sets those paths.
-VERBS='status|setup|put|preflight|start|return|logs|logfile|runtime|image-list|store-fix'
+VERBS='status|setup|put|preflight|start|return|logs|logfile|runtime|image-list|store-fix|remove'
 
 # ---- answers ---------------------------------------------------------------------------------
 
@@ -1750,6 +1750,77 @@ verb_store_fix() {
   finish_ok store-fix
 }
 
+# stage_mounted: prints "pid <n>" for the first process table that shows the stage as a mount point or as the root of a
+# mount (a bind of the view, the runtime or the session left behind); nothing when none does
+stage_mounted() {
+  grep -l -F -e /adb/asoft-ios "$TR"/proc/[0-9]*/mountinfo 2>/dev/null | while read -r _smf; do
+    if awk -v st="$STAGE_L" '
+      function under(p, d) { return p == d || index(p, d "/") == 1 }
+      under($5, st) || under($4, "/adb/asoft-ios") { f = 1 }
+      END { exit !f }' "$_smf" 2>/dev/null; then
+      _smp=${_smf%/mountinfo}
+      printf 'pid %s\n' "${_smp##*/}"
+      break
+    fi
+  done
+}
+
+# live_helper: prints "<pid> <file>" for the first pid listed in the control and session files that is alive. A list
+# written in an earlier boot is stale and not looked at (its pids belong to other processes now); one with no boot
+# record counts.
+live_helper() {
+  _lb=$(cat "$TR/proc/sys/kernel/random/boot_id" 2>/dev/null)
+  rd1 "$STAGE/control/boot" || RD=
+  if [ -n "$RD" ] && [ -n "$_lb" ] && [ "$RD" != "$_lb" ]; then return 0; fi
+  for _lf in "$STAGE"/control/*.pid "$STAGE/control/keys/pids" "$STAGE/session/xnuhost.pid"; do
+    [ -f "$_lf" ] && [ ! -L "$_lf" ] || continue
+    while read -r _lp _lr; do
+      is_uint "$_lp" || continue
+      if pid_alive "$_lp"; then
+        printf '%s %s\n' "$_lp" "${_lf#$STAGE/}"
+        return 0
+      fi
+    done < "$_lf"
+  done
+  return 0
+}
+
+# remove: deletes the stage folder (the fixed path STAGE, nothing from the arguments) and nothing else: the app's
+# files stay. It refuses while a session may be alive or anything of the stage is mounted. A Data store that is still
+# owed to the app is given back first. Answers "stage none" when there is no stage, else "stage removed <bytes>".
+verb_remove() {
+  [ $# -eq 0 ] || usage "remove"
+  if [ ! -e "$STAGE" ] && [ ! -L "$STAGE" ]; then
+    result "stage none"
+    finish_ok remove
+  fi
+  plain_dir "$STAGE" || refuse "the stage is a link or a file, not a folder: nothing was removed"
+  session_status
+  [ $S_OPEN = 0 ] || refuse "a rooted session is open (state $S_STATE): return to Android first"
+  _rl=$(live_helper)
+  [ -z "$_rl" ] || refuse "a process of the rooted session is still alive (pid ${_rl%% *}, ${_rl#* }): wait for it or restart the phone"
+  _rm=$(stage_mounted)
+  [ -z "$_rm" ] || refuse "the stage is still mounted (${_rm}): restart the phone, then remove it"
+  if plain_file "$STAGE/control/store.owner" && [ ! -e "$STAGE/control/store.given" ]; then
+    app_load || refuse "the Data store is still owed to the app and bin/app.path is missing: set the mode up again first"
+    plain_dir "$DATA" || refuse "the Data store is still owed to the app and its folder is missing: nothing was removed"
+    give_store || fail "the Data store could not be given back to the app: nothing was removed"
+    printf '@@STEP %s\n' "the Data store was given back to the app"
+  fi
+  _rk=$(timeout 60 du -sk "$STAGE" 2>/dev/null)
+  _rk=${_rk%%[!0-9]*}
+  rm -rf "$STAGE" 2>/dev/null
+  if [ -e "$STAGE" ] || [ -L "$STAGE" ]; then
+    fail "the stage could not be removed completely"
+  fi
+  if is_uint "$_rk"; then
+    result "stage removed $(calc "$_rk" x 1024)"
+  else
+    result "stage removed unknown"
+  fi
+  finish_ok remove
+}
+
 # ---- main --------------------------------------------------------------------------------------
 
 if [ $TEST = 1 ]; then
@@ -1765,7 +1836,7 @@ VERB=${1:-}
 if [ $# -gt 0 ]; then shift; fi
 # R-4.3.4, R-2.3: the tools first (the awk fallback must be there before the first use), then the stage's parent
 case $VERB in
-  status|setup|put|preflight|start|return|logs|logfile|runtime|image-list|store-fix)
+  status|setup|put|preflight|start|return|logs|logfile|runtime|image-list|store-fix|remove)
     find_tools
     have_awk || refuse "no awk on this phone: a root manager's busybox is needed"
     stage_parent_ok || refuse "the stage's parent folder is not root's; the rooted mode needs /data/adb as root made it"
@@ -1783,6 +1854,7 @@ case $VERB in
   runtime) verb_runtime "$@" ;;
   image-list) verb_image_list "$@" ;;
   store-fix) verb_store_fix "$@" ;;
+  remove) verb_remove "$@" ;;
   *) usage "$VERBS" ;;
 esac
 exit 3

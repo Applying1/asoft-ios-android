@@ -245,27 +245,41 @@ final class SetupHostedScreen {
 
     private void onRemove() {
         said = "";
-        String no = HostedService.running() ? "Turn iOS 27 off first: its files are in use."
-                : Guest.running() || SetupService.state.running ? "Another iOS or install is running: let it finish first." : null;
+        String no = removeRefusal();
         if (no != null) {
             tell(no);
             return;
         }
-        String size = setBytes > 0 ? SetupState.size(setBytes) : "about 17 GB";
+        askRemove(a, setBytes, "", this::removeNow);
+    }
+
+    /** Why Remove cannot run now (iOS 27 or another install uses the files); null when it can. Also asked by iOS 27's panel. */
+    static String removeRefusal() {
+        return HostedService.running() ? "Turn iOS 27 off first: its files are in use."
+                : Guest.running() || SetupService.state.running ? "Another iOS or install is running: let it finish first." : null;
+    }
+
+    /**
+     * "Remove iOS 27's files?": @bytes is what the set takes (0 or less: not known), @extra a paragraph after the text (or ""),
+     * @go what Remove does when confirmed. The setup screen's link and iOS 27's panel ask the same.
+     */
+    static void askRemove(Activity a, long bytes, String extra, Runnable go) {
+        String size = bytes > 0 ? SetupState.size(bytes) : "about 17 GB";
         // what the user is told about the iPhone's data: it stays, but the files it was started from go with the set, and a set made
         // with other files makes iOS 27 start the iPhone over (HostedStoreSeed)
         File data = HostedRun.data(HostedRun.root(a));
         boolean store = HostedData.store(data).isFile();
         new android.app.AlertDialog.Builder(a)
                 .setTitle("Remove iOS 27's files?")
-                .setMessage(HostedStoreSeed.removeText(size, store, store ? HostedData.bytes(data, STORE_SIZER) : 0))
-                .setPositiveButton("Remove", (d, w) -> removeNow())
+                .setMessage(HostedStoreSeed.removeText(size, store, store ? HostedData.bytes(data, STORE_SIZER) : 0)
+                        + (extra.isEmpty() ? "" : "\n\n" + extra))
+                .setPositiveButton("Remove", (d, w) -> go.run())
                 .setNegativeButton("Keep", null)
                 .show();
     }
 
     /** What PhoneSetupHosted.remove deletes, for the size the dialog names and the state line (as the folders it takes). */
-    private static List<File> removable(Context c) {
+    static List<File> removable(Context c) {
         File root = PhoneSetupHosted.root(c);
         return Arrays.asList(PhoneSetupHosted.work(c), HostedSetupCore.inputs(root), HostedRun.image(root), HostedKernelImport.importDir(root));
     }
@@ -334,7 +348,16 @@ final class SetupHostedScreen {
 
     private void removeNow() {
         removing = true;
-        Context c = a.getApplicationContext();
+        removeFiles(a.getApplicationContext(), () -> {
+            image = null;
+            setBytes = -1;
+            checkedAt = 0;
+            removing = false;
+        });
+    }
+
+    /** Deletes the set off the UI thread (PhoneSetupHosted.remove) and forgets its setup; @finished runs on that thread at the end, whatever happened. */
+    static void removeFiles(Context c, Runnable finished) {
         new Thread(() -> {
             try {
                 PhoneSetupHosted.remove(c);
@@ -343,10 +366,7 @@ final class SetupHostedScreen {
             } catch (RuntimeException e) {
                 AppLog.note(c, "setup-hosted: remove stopped: " + e);
             } finally {
-                image = null;
-                setBytes = -1;
-                checkedAt = 0;
-                removing = false;
+                finished.run();
             }
         }, "setup-hosted-remove").start();
     }

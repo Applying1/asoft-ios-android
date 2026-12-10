@@ -124,6 +124,23 @@ final class RootedPrefs {
         p.edit().putString("start_mode", word == null ? "" : word).apply();
     }
 
+    /**
+     * A rooted copy (the stage) was seen on this phone: root's status said so. Cleared when it is removed. The app cannot see
+     * the stage without root, so this is what it knows without asking.
+     */
+    boolean stageMade() {
+        return getBoolean("stage_made");
+    }
+
+    void setStageMade(boolean v) {
+        putBoolean("stage_made", v);
+    }
+
+    /** A rooted copy is recorded: seen by a status, or its image set was listed (an earlier version did not keep the first). */
+    boolean stageKnown() {
+        return stageMade() || !imageStamp().isEmpty();
+    }
+
     /** The app version (versionCode) whose warnings were read to the end; 0 = never. */
     int warningsRead() {
         return p.getInt("warnings", 0);

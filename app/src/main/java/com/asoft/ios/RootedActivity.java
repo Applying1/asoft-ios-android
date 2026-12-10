@@ -221,8 +221,11 @@ public class RootedActivity extends Activity {
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(Ui.link(this, "‹ Home", Ui.LINK, v -> finish()));
-        if (PortStatusReport.menuEntry(prefs.lastStartAt())) {
-            // the corner menu, as the cards' on home: a session was started here at least once, so how it went can be reported
+        final boolean reportEntry = PortStatusReport.menuEntry(prefs.lastStartAt());
+        final boolean removeEntry = RootedRemove.menuEntry(prefs.grantedBefore(), prefs.lastStartAt(), prefs.stageKnown());
+        if (reportEntry || removeEntry) {
+            // the corner menu, as the cards' on home: how a session went can be reported once one was started here, and the
+            // rooted copy can be removed once root was allowed (the app cannot see the stage without asking root)
             top.addView(new View(this), new LinearLayout.LayoutParams(0, 0, 1f));
             TextView more = new TextView(this);
             more.setText("⋯");
@@ -233,9 +236,18 @@ public class RootedActivity extends Activity {
             more.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30ffffff), null, Ui.round(this, Color.WHITE, 20)));
             more.setOnClickListener(v -> {
                 PopupMenu m = new PopupMenu(this, more, Gravity.END);
-                m.getMenu().add(0, 1, 0, PortStatusReport.MENU_ITEM);
+                if (reportEntry) {
+                    m.getMenu().add(0, 1, 0, PortStatusReport.MENU_ITEM);
+                }
+                if (removeEntry) {
+                    m.getMenu().add(0, 2, 1, RootedRemove.MENU_ITEM);
+                }
                 m.setOnMenuItemClickListener(i -> {
-                    report();
+                    if (i.getItemId() == 2) {
+                        askRemove();
+                    } else {
+                        report();
+                    }
                     return true;
                 });
                 m.show();
@@ -250,6 +262,19 @@ public class RootedActivity extends Activity {
         TextView sub = text("Rooted mode, experimental: iOS runs on this phone's own kernel, not in an emulator.", 13.5f, Ui.DIM);
         sub.setPadding(dp(4), dp(4), dp(4), 0);
         sub.setLineSpacing(dp(1.5f), 1f);
+    }
+
+    /** "Remove the rooted copy?": root is asked only when the user confirms, and the job runs off the UI thread. */
+    private void askRemove() {
+        if (RootedJob.state().busy()) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(RootedRemove.TITLE)
+                .setMessage(RootedRemove.TEXT)
+                .setPositiveButton(RootedRemove.YES, (d, w) -> RootedJob.removeStage(this))
+                .setNegativeButton(RootedRemove.KEEP, null)
+                .show();
     }
 
     private void actions(View... views) {

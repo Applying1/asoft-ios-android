@@ -332,6 +332,36 @@ final class RootedJob {
         });
     }
 
+    /**
+     * Removes the rooted copy (the root script's {@code remove}): the stage and nothing else, when no session is left. Asks for
+     * root only now. After it the kept start mode is the one without root, root's lists of the image set are forgotten, and the
+     * page shows the stage as gone. Returns false when another rooted job runs.
+     */
+    static boolean removeStage(Context ctx) {
+        return start(ctx, Phase.SETTING_UP, RootedRemove.BUSY, true, (app, root) -> {
+            RootedRoot.Result r;
+            try {
+                r = must(root, RootedLauncher.Verb.REMOVE, new ArrayList<String>(), null, 180_000);
+            } catch (Failed e) {
+                AppLog.note(app, "rooted: removing the rooted copy failed: " + e.getMessage());
+                throw e;
+            }
+            RootedPrefs p = new RootedPrefs(app);
+            p.setStageMade(false);
+            p.setImageStamp("");
+            p.setStartMode(RootedRemove.modeAfter(StartChoice.Mode.of(p.startMode())).word);
+            String said = RootedRemove.result(r.reply.results);
+            AppLog.note(app, "rooted: " + said);
+            // what the page shows is the stage as it is now (none): one more status, as the check reads it
+            try {
+                read(app, root, status(root), mine(app));
+            } catch (Failed e) {
+                AppLog.note(app, "rooted: the status after removing the copy could not be read: " + e.getMessage());
+            }
+            return said;
+        });
+    }
+
     /** This build's scripts, boot path, app path and the phone's port.conf: name to bytes, and why the optional boot path is not among them (null = it is). */
     private static final class Mine {
         final Map<String, byte[]> files = new LinkedHashMap<>();
@@ -464,6 +494,9 @@ final class RootedJob {
         update(s);
         RootedPrefs p = new RootedPrefs(app);
         p.setGranted(true);
+        if (st.stagePresent) {
+            p.setStageMade(true);
+        }
         return c;
     }
 
