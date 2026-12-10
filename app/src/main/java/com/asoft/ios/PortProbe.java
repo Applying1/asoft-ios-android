@@ -127,11 +127,13 @@ final class PortProbe {
     /**
      * The touch driver: the names (never the contents) of the entries of /sys/class/touch* that look like such a switch, then of
      * the sysfs folder of the input device that has ABS_MT_POSITION_X (bit 53 of its abs capabilities), then of /proc/touchpanel.
+     * Bit 53 is bit 1 of the 14th hex digit from the right, so the test is on that digit: the phone's shell counts in 32 bits.
      */
     static final String TOUCH_COMMAND = "(cd /sys/class && ls -d touch*/* touch*/*/* 2>/dev/null | grep -i -E '" + TOUCH_WORDS + "'); "
             + "echo @@input; for d in /sys/class/input/input[0-9]*; do a=$(cat $d/capabilities/abs 2>/dev/null); a=${a##* }; "
-            + "case \"$a\" in \"\"|*[!0-9a-f]*) continue;; esac; "
-            + "[ $(( 0x$a / 9007199254740992 % 2 )) = 1 ] && ls $d/device 2>/dev/null | grep -i -E '" + TOUCH_WORDS + "'; done; "
+            + "case \"$a\" in \"\"|*[!0-9a-f]*) continue;; ??????????????*) ;; *) continue;; esac; "
+            + "b=${a%?????????????}; c=${b#\"${b%?}\"}; "
+            + "case \"$c\" in [2367abef]) ls $d/device 2>/dev/null | grep -i -E '" + TOUCH_WORDS + "';; esac; done; "
             + "echo @@proc; ls /proc/touchpanel 2>/dev/null | grep -i -E '" + TOUCH_WORDS + "'";
 
     /** Command id to command text, in the order they run. */
