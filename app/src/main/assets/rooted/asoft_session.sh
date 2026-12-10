@@ -1656,6 +1656,57 @@ base_usb() {
   say "baseline usb: adb=$bu_adb config='$bu_cfg' controller='$bu_ctl' repair=$bu_rep"
 }
 
+# home_pkg_ok <name>: a plain package name for the home app: letters, digits, _ and dots, 2 to 7 parts each starting
+# with a letter, and not `android` (the chooser)
+home_pkg_ok() {
+  case $1 in ''|.*|*.|*..*|android) return 1 ;; esac
+  case $1 in *[!A-Za-z0-9_.]*) return 1 ;; esac
+  hp_r=$1
+  hp_c=0
+  while [ -n "$hp_r" ]; do
+    hp_s=${hp_r%%.*}
+    case $hp_r in
+      *.*) hp_r=${hp_r#*.} ;;
+      *) hp_r= ;;
+    esac
+    case $hp_s in
+      [A-Za-z]*) ;;
+      *) return 1 ;;
+    esac
+    hp_c=$((hp_c + 1))
+  done
+  [ $hp_c -ge 2 ] && [ $hp_c -le 7 ]
+}
+
+# base_home: base/launcher (R-6.14a): the package of the home app, for the return's "Android is up" check. Both
+# commands need the framework and can hang: a timeout is an empty answer. Never a reason to stop the start.
+base_home() {
+  bh_f=$CONTROL/base/launcher
+  rm -f "$bh_f" 2> /dev/null
+  bh_v=
+  bh_src=
+  bh_a=$(timeout 10 cmd role get-role-holders --user 0 android.app.role.HOME 2> /dev/null \
+    | awk 'NR == 1 { sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]+$/, ""); print }')
+  if home_pkg_ok "$bh_a"; then
+    bh_v=$bh_a
+    bh_src="the HOME role holder"
+  else
+    bh_b=$(timeout 10 cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN -c android.intent.category.HOME 2> /dev/null \
+      | awk '{ sub(/\r$/, "") } NF { l = $0 } END { sub(/^[ \t]+/, "", l); sub(/[ \t]+$/, "", l); i = index(l, "/"); if (i > 0) l = substr(l, 1, i - 1); print l }')
+    if home_pkg_ok "$bh_b"; then
+      bh_v=$bh_b
+      bh_src="the HOME activity the package manager resolves"
+    fi
+  fi
+  if [ -n "$bh_v" ] && { printf '%s\n' "$bh_v" > "$bh_f"; } 2> /dev/null; then
+    say "baseline home app: $bh_v (from $bh_src)"
+  else
+    rm -f "$bh_f" 2> /dev/null
+    say "baseline home app: none found (no plain package name from the HOME role or the HOME activity); nothing recorded"
+  fi
+  return 0
+}
+
 # write_baseline: everything of R-6.9 while Android is whole
 write_baseline() {
   wb_b=$CONTROL/base
@@ -1675,6 +1726,7 @@ write_baseline() {
   done
   base_clocks
   base_usb
+  base_home
   say "baseline boot id: $BOOT_ID"
   say "baseline SELinux: $(cat "$wb_b/selinux")"
   say "baseline daemon pids: $(tr '
