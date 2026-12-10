@@ -21,6 +21,10 @@ Galaxy S25 Ultra only ([more below](#ios-27-native-experimental)).
 0.1.9 fixes its start without root: in 0.1.8 iOS 27's kernel panicked a few minutes after Start on
 phones other than ours ("no task process or thread").
 
+0.1.9.1 fixes the next start after Android closed the app under iOS 27 ("data is in use by another
+xnuhost"), adds rooted-mode ports for seven more phones, lets a rooted phone without a port try the
+mode, and adds ways to remove iOS 27 and the rooted copy from the phone.
+
 It is a research preview: iOS 16, iOS 26 and watchOS are slow next to a real iPhone, a setup takes
 hours, and some phones hit problems that are not solved yet (listed below). The app and this
 repository contain no Apple files.
