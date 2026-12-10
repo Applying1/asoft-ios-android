@@ -152,17 +152,21 @@ final class HostedRun {
 
     /**
      * The environment of xnuhost: the app's own (what the test app's ProcessBuilder passed, and what ran), without the
-     * ONEIOS_* names xnuhost reads as options (ONEIOS_RUNTIME would pull in a runtime folder's conf). K=V strings.
+     * ONEIOS_* names xnuhost reads as options (ONEIOS_RUNTIME would pull in a runtime folder's conf), and without
+     * ASOFT_LIFE_FD, which only the spawn sets (render.c's life line). K=V strings.
      */
     static String[] environment(Map<String, String> base) {
         List<String> e = new ArrayList<>();
         for (Map.Entry<String, String> kv : base.entrySet()) {
-            if (!kv.getKey().startsWith("ONEIOS_") && !kv.getKey().startsWith("XNUHOST_")) {
+            if (!kv.getKey().startsWith("ONEIOS_") && !kv.getKey().startsWith("XNUHOST_") && !kv.getKey().equals(LIFE_FD)) {
                 e.add(kv.getKey() + "=" + kv.getValue());
             }
         }
         return e.toArray(new String[0]);
     }
+
+    /** The environment variable of the life line (render.c, Render.spawnLifeLine: the contract is written there). */
+    static final String LIFE_FD = "ASOFT_LIFE_FD";
 
     // -- the engine
 
@@ -416,6 +420,29 @@ final class HostedRun {
         }
     }
 
+    /**
+     * The run's exit 2 was the engine's refusal to start beside a live xnuhost ("data: ... is in use by another xnuhost (pid N):
+     * not started"): @lastLine is the last line xnuhost wrote. Any other exit 2 (bad arguments, a failed setup) is not this.
+     */
+    static boolean inUseByAnother(int rawStatus, String lastLine) {
+        return rawStatus >= 0 && (rawStatus & 0x7f) == 0 && ((rawStatus >> 8) & 0xff) == 2 && lastLine != null
+                && lastLine.contains(HostedLeftover.IN_USE_MARK);
+    }
+
+    /** The last line of @text that is not empty (xnuhost's log tail); "" when there is none. */
+    static String lastLine(String text) {
+        if (text == null) {
+            return "";
+        }
+        String[] l = text.split("\r?\n");
+        for (int i = l.length - 1; i >= 0; i--) {
+            if (!l[i].trim().isEmpty()) {
+                return l[i].trim();
+            }
+        }
+        return "";
+    }
+
     /** A run's exit is a normal end: iOS shut down or the app asked for the stop. */
     static boolean cleanExit(int rawStatus) {
         return rawStatus >= 0 && (rawStatus & 0x7f) == 0 && ((rawStatus >> 8) & 0xff) == 0;
@@ -431,11 +458,31 @@ final class HostedRun {
     static final String[] STALE_SESSION_FILES = {"ready", "return.request", "display-power", "display-power.tmp", "brightness",
             "brightness.tmp", "haptic", "haptic.tmp"};
 
+    /** A run that ended within this long of its start is a failed start: its log is not worth the one before it. */
+    static final long SHORT_RUN_MS = 10_000;
+    static final String LOG_PREV2 = "xnuhost.prev2.log";
+
+    /**
+     * Whether the log before the last one is kept as well (xnuhost.prev2.log) when this start rotates the logs: the run whose log is
+     * xnuhost.log ended within SHORT_RUN_MS of its start (@lastRunMs; 0 stands for a run whose end was not seen, -1 for none known),
+     * or was cut (@runMarker: its run marker is still there, HostedPrefs.runStartedAt). A start that fails at once would
+     * otherwise push the log of the run that mattered out after one more try.
+     */
+    static boolean keepExtraGeneration(boolean runMarker, long lastRunMs) {
+        return runMarker || (lastRunMs >= 0 && lastRunMs <= SHORT_RUN_MS);
+    }
+
+    /** As {@link #prepare(File, boolean)} with no extra generation. */
+    static void prepare(File root) throws IOException {
+        prepare(root, false);
+    }
+
     /**
      * The folders, and what a run before left that would mislead this one (STALE_SESSION_FILES), and the last log kept as
-     * xnuhost.prev.log.
+     * xnuhost.prev.log (and, with @keepExtra, the prev log before it as xnuhost.prev2.log: keepExtraGeneration). Called only
+     * when the start really goes ahead: a refused start, or one that waits for a leftover to end, leaves every log where it is.
      */
-    static void prepare(File root) throws IOException {
+    static void prepare(File root, boolean keepExtra) throws IOException {
         File[] dirs = {image(root), data(root), session(root), out(root)};
         for (File d : dirs) {
             if (!d.isDirectory() && !d.mkdirs()) {
@@ -448,6 +495,13 @@ final class HostedRun {
         File log = new File(out(root), LOG);
         if (log.isFile()) {
             File prev = new File(out(root), LOG_PREV);
+            if (keepExtra && prev.isFile()) {
+                File prev2 = new File(out(root), LOG_PREV2);
+                Files.deleteIfExists(prev2.toPath());
+                if (!prev.renameTo(prev2)) {
+                    prev.delete();
+                }
+            }
             Files.deleteIfExists(prev.toPath());
             if (!log.renameTo(prev)) {
                 // keep going: the log is truncated by the new run

@@ -52,6 +52,8 @@ final class HostedCrash {
     /** The phone's and the app's facts, as the QEMU guests' records have them (CrashReport: appVersion, engine, phone ...). */
     static final class Phone {
         String app = "", engine = "", phone = "", phantom = "", memory = "", thermal = "";
+        /** HostedExitLine's line about the app's process that ended during an iOS 27 run (AppExit.hostedExitLine); "" when none */
+        String appExit = "";
     }
 
     /** A record is written for a run that ended without a stop asked for. */
@@ -183,6 +185,9 @@ final class HostedCrash {
         h.put("first_picture", e.firstFrameS >= 0 ? CrashReport.duration(e.firstFrameS * 1000L) + " after xnuhost started"
                 : "none (iOS drew no picture)");
         h.put("lowest_memavailable", e.lowestAvailKb >= 0 ? e.lowestAvailKb / 1024 + " MB" : "no sample");
+        if (p.appExit != null && !p.appExit.isEmpty()) {
+            h.put("last_app_exit", p.appExit);
+        }
         return h;
     }
 }

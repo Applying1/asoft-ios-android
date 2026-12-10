@@ -94,6 +94,21 @@ final class HostedPrefs {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_RUN_LIMIT, "");
     }
 
+    private static final String KEY_LAST_RUN_MS = "last-run-ms";
+
+    /**
+     * How long the last run lived, spawn to end, in ms: 0 for a run whose end the app did not see (HostedService.settleUnseenEnd).
+     * HostedRun.keepExtraGeneration reads it at the next start.
+     */
+    static void setLastRunMs(Context c, long ms) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_LAST_RUN_MS, Math.max(0, ms)).commit();
+    }
+
+    /** The last run's length in ms; -1 when none is known. */
+    static long lastRunMs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_LAST_RUN_MS, -1);
+    }
+
     private static final String KEY_LAST_READY_S = "last-ready-s";
 
     /** How long the last start in the app took to iOS's first picture, in seconds (HostedService), for the home card's line. */

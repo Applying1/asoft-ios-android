@@ -34,6 +34,11 @@ import java.util.Locale;
  * way Stop does, because its Data store only grows and a disk that cannot grow breaks the guest's data. A run that drew its first
  * picture and lived ten minutes is kept for the works report (WorksReport.keepHosted), and an end nobody asked for leaves a crash
  * record with xnuhost's log (CrashReport.captureHosted), as the QEMU guests' runs do.
+ *
+ * The whole xnuhost tree is the guest (HostedLeftover: its main, factory and task processes all hold the Data store's flock). A
+ * Stop waits until none of them is left before the state is idle again, and a Start that finds some of an earlier run that this
+ * process does not follow ends them first. The engine itself shuts down when the app's process is gone (the life line,
+ * Render.spawnLifeLine).
  */
 public class HostedService extends Service {
     private static final String CHANNEL = "hosted";
@@ -76,6 +81,9 @@ public class HostedService extends Service {
     /** The system destroyed the service while xnuhost ran and onDestroy sent it TERM: the run's end is told as that. */
     private static volatile boolean endedByDestroy;
 
+    /** The start is ending an xnuhost from before (the panel says so). */
+    private static volatile boolean clearing;
+
     private PowerManager.WakeLock wakeLock;
     /**
      * The phone's side of xnuhost's overlay bridges (battery tree, vibration, nameservers), while a run is on its way or going.
@@ -103,9 +111,22 @@ public class HostedService extends Service {
         return state;
     }
 
-    /** An xnuhost of this app's is alive, whether or not this process follows it (after an app restart nothing here does). */
+    /** The start is ending an xnuhost from before (HostedLeftover.CLEARING). */
+    static boolean clearing() {
+        return clearing;
+    }
+
+    /**
+     * An xnuhost of this app's is alive (any process of its tree), whether or not this process follows it (after an app restart
+     * nothing here does). Reads /proc: not on the UI thread.
+     */
     static boolean guestAlive(Context c) {
-        return HostedRun.livePid(HostedRun.session(HostedRun.root(c)), PROC) != 0;
+        return !host(c).list().isEmpty();
+    }
+
+    /** An xnuhost from before is alive and this process follows no run: what the panel shows as "still running" (reads /proc). */
+    static boolean leftoverAlive(Context c) {
+        return HostedLeftover.decide(running(), host(c).list()) == HostedLeftover.Start.LEFTOVER;
     }
 
     /** How the last run ended: from this process when it saw one, else from what was kept (a fresh process after an app restart). */
@@ -142,6 +163,8 @@ public class HostedService extends Service {
         lastEnd = text;
         lastEndAt = at;
         HostedPrefs.setLastEnd(c, text, at);
+        // a cut run: its log is kept one more generation at the next start (HostedRun.keepExtraGeneration)
+        HostedPrefs.setLastRunMs(c, 0);
     }
 
     private void setLastEnd(String how) {
@@ -322,6 +345,11 @@ public class HostedService extends Service {
             finishRun();
             return;
         }
+        // an xnuhost of an earlier run that this process does not follow holds the Data store: it is ended first (and only now, with
+        // every check passed: a start that is refused ends nothing and moves no log)
+        if (!endLeftover()) {
+            return;
+        }
         File root = HostedRun.root(this);
         int pid;
         // what a record of this run's end and the works report take from its start
@@ -330,7 +358,8 @@ public class HostedService extends Service {
         String screen = HostedPrefs.renderLabel(HostedPrefs.renderFast(this));
         endedByDestroy = false;
         try {
-            HostedRun.prepare(root);
+            // the logs move aside only now that the start goes ahead; a run that was cut or lived under 10 s keeps one more generation
+            HostedRun.prepare(root, HostedRun.keepExtraGeneration(HostedPrefs.runStartedAt(this) != 0, HostedPrefs.lastRunMs(this)));
             // a first start (or the one after Erase): the empty store of the size the user chose, before the engine makes its own
             if (HostedData.create(HostedRun.data(root), HostedPrefs.dataGib(this))) {
                 note("data: a new store of " + HostedPrefs.dataGib(this) + " GB (sparse)");
@@ -368,7 +397,10 @@ public class HostedService extends Service {
             String[] env = HostedRun.environment(System.getenv());
             note("start: " + String.join(" ", cmd.subList(1, cmd.size())) + " | MemAvailable " + Helper.available(this) / 1_000_000
                     + " MB, free " + getFilesDir().getUsableSpace() / 1_000_000 + " MB");
-            pid = Render.spawn(cmd.toArray(new String[0]), env, new File(HostedRun.out(root), HostedRun.LOG).getPath(),
+            // the run in flight is marked, so that an app process cut with it is told at the next start (AppExit, HostedExitLine)
+            AppExit.begin(this, AppExit.HOSTED, "iOS 27 was running");
+            // with the life line: the engine ends iOS 27 when this process is gone (render.c)
+            pid = Render.spawnLifeLine(cmd.toArray(new String[0]), env, new File(HostedRun.out(root), HostedRun.LOG).getPath(),
                     getFilesDir().getPath(), false);
         } catch (IOException | RuntimeException e) {
             note("start failed: " + e);
@@ -466,8 +498,12 @@ public class HostedService extends Service {
         HostedPhantom.State atKill = killed ? HostedPhantom.stateForKill(atStart, HostedPhantomAccess.stateAtKill(this)) : atStart;
         String exit = HostedRun.exitText(status, killed ? HostedPhantom.killText(Build.VERSION.SDK_INT, atStart, atKill, lowestAvailKb) : null);
         // the watch's own stop is told as that, whatever the exit status says (the TERM ends it cleanly or the KILL does not)
-        String how = outOfRoom >= 0 ? HostedData.stopText(outOfRoom) : exit;
+        // the engine met a live xnuhost although the app looked first (exit 2): not a crash, and said as that
+        boolean inUse = HostedRun.inUseByAnother(status, HostedRun.lastLine(
+                RunLogs.tail(new File(HostedRun.out(root), HostedRun.LOG), 600, StandardCharsets.UTF_8)));
+        String how = outOfRoom >= 0 ? HostedData.stopText(outOfRoom) : inUse ? HostedLeftover.IN_USE : exit;
         setLastEnd(how);
+        HostedPrefs.setLastRunMs(this, SystemClock.elapsedRealtime() - t0);
         note("xnuhost " + pid + " ended after " + (SystemClock.elapsedRealtime() - t0) / 1000 + " s: " + how
                 + (outOfRoom >= 0 ? " (" + exit + ")" : "") + (asked ? " (the stop was asked for)" : ""));
         if (outOfRoom >= 0) {
@@ -475,7 +511,11 @@ public class HostedService extends Service {
             ui.post(() -> Toast.makeText(this, HostedData.stopToast(had), Toast.LENGTH_LONG).show());
             tellOutOfRoom(HostedData.stopNotice(outOfRoom));
         }
-        if (!HostedRun.cleanExit(status) && !asked) {
+        if (inUse) {
+            note("exit 2: " + HostedLeftover.IN_USE_MARK + ": no crash record");
+            startError = HostedLeftover.IN_USE;
+            ui.post(() -> Toast.makeText(this, startError, Toast.LENGTH_LONG).show());
+        } else if (!HostedRun.cleanExit(status) && !asked) {
             startError = how + lastLogLines(root);
             ui.post(() -> Toast.makeText(this, startError, Toast.LENGTH_LONG).show());
         }
@@ -499,8 +539,12 @@ public class HostedService extends Service {
         end.limitAtStart = atStart.name();
         end.limitAtEnd = atKill.name();
         end.lowestAvailKb = lowestAvailKb;
-        Quiet.run(this, "hosted crash record", () -> CrashReport.captureHosted(this, end, new File(HostedRun.out(root), HostedRun.LOG),
-                HostedRun.engineFile(this).getPath(), appLogAt));
+        if (!inUse) {
+            Quiet.run(this, "hosted crash record", () -> CrashReport.captureHosted(this, end, new File(HostedRun.out(root), HostedRun.LOG),
+                    HostedRun.engineFile(this).getPath(), appLogAt));
+        }
+        // the main process has ended; its factory and tasks go with it before the state is idle (they hold the Data store's lock)
+        endTree();
         finishRun();
     }
 
@@ -514,6 +558,7 @@ public class HostedService extends Service {
     /** The run is over, however it went: the state goes back to idle and the service lets go of its notification and wake lock. */
     private void finishRun() {
         childPid = 0;
+        AppExit.end(this, AppExit.HOSTED);
         HostedOverlay stopping;
         synchronized (LOCK) {
             runThread = false;
@@ -532,12 +577,62 @@ public class HostedService extends Service {
         stopSelf();
     }
 
+    /**
+     * A start finds xnuhosts of an earlier run that this process does not follow: they are ended (TERM, 20 s, KILL, 15 s) before
+     * anything of this start moves. False: the start ends here (they could not be ended: a message, no crash record).
+     */
+    private boolean endLeftover() {
+        HostedLeftover.Host host = host(this);
+        List<HostedLeftover.Entry> found = host.list();
+        if (HostedLeftover.decide(false, found) != HostedLeftover.Start.LEFTOVER) {
+            return true;
+        }
+        note("leftover: iOS 27 from before is still running (" + HostedLeftover.pids(found) + "): ending it first");
+        clearing = true;
+        foreground(HostedLeftover.CLEARING);
+        HostedLeftover.Result r;
+        try {
+            r = HostedLeftover.stopAll(host, HostedLeftover.TERM_WAIT_MS, HostedLeftover.KILL_WAIT_MS);
+        } finally {
+            clearing = false;
+        }
+        note("leftover: " + r.text);
+        if (r.gone()) {
+            return true;
+        }
+        startError = HostedLeftover.STUCK;
+        ui.post(() -> Toast.makeText(this, HostedLeftover.STUCK, Toast.LENGTH_LONG).show());
+        finishRun();
+        return false;
+    }
+
+    /** After the main process ended: whatever is left of its tree is ended before the state goes idle (the Stop's second half). */
+    private void endTree() {
+        HostedLeftover.Host host = host(this);
+        if (host.list().isEmpty()) {
+            return;
+        }
+        synchronized (LOCK) {
+            if (!IDLE.equals(state)) {
+                state = STOPPING;
+            }
+        }
+        foreground("Stopping iOS 27");
+        HostedLeftover.Result r = HostedLeftover.stopAll(host, HostedLeftover.TERM_WAIT_MS, HostedLeftover.KILL_WAIT_MS);
+        note("stop: the rest of xnuhost's tree: " + r.text);
+    }
+
     private static String lastLogLines(File root) {
         String t = RunLogs.tail(new File(HostedRun.out(root), HostedRun.LOG), 600, StandardCharsets.UTF_8).trim();
         return t.isEmpty() ? "" : "\n" + t;
     }
 
-    /** The stop: signals xnuhost off the main thread; runGuest's loop sees it end and lets the service go. */
+    /**
+     * The stop, off the main thread. A run this process follows: xnuhost's main process gets TERM (20 s, then KILL) here and
+     * runGuest's loop sees it end, then waits for the rest of the tree (endTree) before the state is idle. xnuhosts of an
+     * earlier run that nothing here follows: the state is "stopping" meanwhile (a start is refused), the whole tree is ended
+     * (TERM to its main, 20 s, KILL, 15 s) and then the service lets go.
+     */
     private void stopGuest() {
         boolean followed;
         synchronized (LOCK) {
@@ -546,24 +641,45 @@ public class HostedService extends Service {
                 state = STOPPING;
             }
         }
-        if (!followed && HostedRun.livePid(HostedRun.session(HostedRun.root(this)), PROC) == 0) {
-            stopForeground(STOP_FOREGROUND_REMOVE);        // nothing runs: the notification goes
-            stopSelf();
-            return;
-        }
         new Thread(() -> {
-            String r = HostedRun.stop(HostedRun.session(HostedRun.root(this)), PROC, HostedRun.STOP_GRACE_MS);
-            note("stop: " + r);
-            if (!followed) {
-                stopForeground(STOP_FOREGROUND_REMOVE);    // an xnuhost no run thread of this process follows
-                stopSelf();
+            if (followed) {
+                String r = HostedRun.stop(HostedRun.session(HostedRun.root(this)), PROC, HostedRun.STOP_GRACE_MS);
+                note("stop: " + r);
+                return;
             }
+            HostedLeftover.Host host = host(this);
+            List<HostedLeftover.Entry> found = host.list();
+            if (found.isEmpty()) {
+                stopForeground(STOP_FOREGROUND_REMOVE);        // nothing runs: the notification goes
+                stopSelf();
+                return;
+            }
+            boolean mine;
+            synchronized (LOCK) {
+                mine = !runThread;
+                if (mine) {
+                    runThread = true;
+                    state = STOPPING;
+                }
+            }
+            if (!mine) {
+                return;                                        // a start came in meanwhile: its run thread follows what is there
+            }
+            note("stop: ending the xnuhost that no run here follows (" + HostedLeftover.pids(found) + ")");
+            HostedLeftover.Result r = HostedLeftover.stopAll(host, HostedLeftover.TERM_WAIT_MS, HostedLeftover.KILL_WAIT_MS);
+            note("stop: " + r.text);
+            if (!r.gone()) {
+                ui.post(() -> Toast.makeText(this, HostedLeftover.STUCK_STOP, Toast.LENGTH_LONG).show());
+            }
+            finishRun();
         }, "hosted-stop").start();
     }
 
     @Override
     public void onDestroy() {
-        // the service goes while xnuhost runs (the system ended it): the guest is not left without a stop
+        // the service goes while xnuhost runs (the system ended it): the guest is not left without a stop. Only the signal can be sent
+        // here (the main thread does not wait); the run thread, which lives as long as the process, waits for the tree (endTree), and
+        // a process that goes too leaves the rest to the life line
         int pid = childPid;
         if (pid > 0 && HostedRun.livePid(HostedRun.session(HostedRun.root(this)), PROC) == pid) {
             endedByDestroy = true;
@@ -587,6 +703,49 @@ public class HostedService extends Service {
 
     void note(String s) {
         AppLog.note(this, "hosted: " + s);
+    }
+
+    /** The phone's side of HostedLeftover: this app's xnuhost processes in /proc, and the signals. */
+    static HostedLeftover.Host host(Context c) {
+        final File session = HostedRun.session(HostedRun.root(c));
+        return new HostedLeftover.Host() {
+            @Override
+            public List<HostedLeftover.Entry> list() {
+                List<HostedLeftover.Entry> all = HostedLeftover.read(new File("/proc"));
+                int self = android.os.Process.myPid();
+                for (HostedLeftover.Entry e : all) {
+                    if (e.state == 'Z' && e.ppid == self && HostedLeftover.isEngine(e)) {
+                        Render.alive(e.pid);    // our own child, ended: reaped here, so the zombie goes
+                    }
+                }
+                return HostedLeftover.ours(all, android.os.Process.myUid(), self);
+            }
+
+            @Override
+            public int pidFile() {
+                return HostedRun.pidFile(session);
+            }
+
+            @Override
+            public void term(int pid) {
+                Render.terminate(pid);
+            }
+
+            @Override
+            public void kill(int pid) {
+                Render.forceKill(pid);
+            }
+
+            @Override
+            public long now() {
+                return SystemClock.elapsedRealtime();
+            }
+
+            @Override
+            public void sleep(long ms) throws InterruptedException {
+                Thread.sleep(ms);
+            }
+        };
     }
 
     /** The phone's /proc and signals behind HostedRun's pid logic. */

@@ -404,6 +404,7 @@ final class CrashReport {
         p.phantom = phantomLimit(c);
         p.memory = memory(c);
         p.thermal = thermal(c);
+        p.appExit = AppExit.hostedExitLine(c);
         int os = HostedService.OS;
         LinkedHashMap<String, String> h = HostedCrash.header(os, e, cause, fatal, p);
         LinkedHashMap<String, List<String>> s = new LinkedHashMap<>();

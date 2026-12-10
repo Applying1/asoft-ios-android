@@ -409,6 +409,109 @@ public class HostedRunTest {
         assertTrue(stale.contains("brightness") && stale.contains("haptic") && stale.contains("display-power"));
     }
 
+    // -- exit 2 because a live xnuhost holds the store
+
+    private static final String IN_USE_LINE = "[    0.012] xnuhost E data: /data/user/0/x/files/hosted27/run/data is in use by another xnuhost (pid 4242): not started";
+
+    @Test
+    public void anExit2WithTheInUseLineIsNotACrashButAnyOtherExit2IsAsItWas() {
+        assertTrue(HostedRun.inUseByAnother(2 << 8, IN_USE_LINE));
+        assertFalse(HostedRun.inUseByAnother(2 << 8, "xnuhost: bad setting wifi=x"));
+        assertFalse(HostedRun.inUseByAnother(2 << 8, ""));
+        assertFalse(HostedRun.inUseByAnother(2 << 8, null));
+        // only an exit with code 2: not 4 (a panic), not a signal, not an unknown status
+        assertFalse(HostedRun.inUseByAnother(4 << 8, IN_USE_LINE));
+        assertFalse(HostedRun.inUseByAnother(9, IN_USE_LINE));
+        assertFalse(HostedRun.inUseByAnother(-1, IN_USE_LINE));
+        assertFalse(HostedRun.inUseByAnother(0, IN_USE_LINE));
+        // the exit text of any exit 2 is unchanged
+        assertTrue(HostedRun.exitText(2 << 8).contains("exit 2"));
+    }
+
+    @Test
+    public void theLastLineIsTheLastThatIsNotEmpty() {
+        assertEquals("b", HostedRun.lastLine("a\nb\n\n  \n"));
+        assertEquals("b", HostedRun.lastLine("a\r\nb\r\n"));
+        assertEquals("", HostedRun.lastLine(""));
+        assertEquals("", HostedRun.lastLine(null));
+        assertTrue(HostedRun.inUseByAnother(2 << 8, HostedRun.lastLine("boot\n" + IN_USE_LINE + "\n")));
+    }
+
+    @Test
+    public void theLifeLineVariableIsNeverPassedOnFromTheApp() {
+        Map<String, String> base = new HashMap<>();
+        base.put("PATH", "/system/bin");
+        base.put("ASOFT_LIFE_FD", "99");
+        assertEquals(Arrays.asList("PATH=/system/bin"), Arrays.asList(HostedRun.environment(base)));
+        assertEquals("ASOFT_LIFE_FD", HostedRun.LIFE_FD);
+    }
+
+    // -- the logs of a start
+
+    private static File logFile(File root, String name) {
+        return new File(HostedRun.out(root), name);
+    }
+
+    private static void put(File f, String text) throws IOException {
+        Files.write(f.toPath(), text.getBytes(StandardCharsets.US_ASCII));
+    }
+
+    private static String get(File f) throws IOException {
+        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.US_ASCII);
+    }
+
+    @Test
+    public void anExtraGenerationIsKeptForACutRunAndForOneThatEndedWithin10SecondsOfItsStart() {
+        assertTrue(HostedRun.keepExtraGeneration(true, -1));           // the run marker is still there: cut
+        assertTrue(HostedRun.keepExtraGeneration(true, 600_000));
+        assertTrue(HostedRun.keepExtraGeneration(false, 0));           // a run whose end was not seen
+        assertTrue(HostedRun.keepExtraGeneration(false, 700));
+        assertTrue(HostedRun.keepExtraGeneration(false, 10_000));      // within 10 s
+        assertFalse(HostedRun.keepExtraGeneration(false, 10_001));
+        assertFalse(HostedRun.keepExtraGeneration(false, 3_600_000));
+        assertFalse(HostedRun.keepExtraGeneration(false, -1));         // none known
+    }
+
+    @Test
+    public void aShortRunsLogPushesTheOneBeforeItToTheSecondGenerationInsteadOfDroppingIt() throws IOException {
+        File root = new File(dir, "hosted27");
+        HostedRun.prepare(root);
+        put(logFile(root, HostedRun.LOG_PREV), "the good run\n");
+        put(logFile(root, HostedRun.LOG), "the failed start\n");
+        HostedRun.prepare(root, true);
+        assertEquals("the failed start\n", get(logFile(root, HostedRun.LOG_PREV)));
+        assertEquals("the good run\n", get(logFile(root, HostedRun.LOG_PREV2)));
+        assertFalse(logFile(root, HostedRun.LOG).exists());
+    }
+
+    @Test
+    public void aNormalStartKeepsOneGenerationAsBefore() throws IOException {
+        File root = new File(dir, "hosted27");
+        HostedRun.prepare(root);
+        put(logFile(root, HostedRun.LOG_PREV), "older\n");
+        put(logFile(root, HostedRun.LOG), "last\n");
+        HostedRun.prepare(root, false);
+        assertEquals("last\n", get(logFile(root, HostedRun.LOG_PREV)));
+        assertFalse(logFile(root, HostedRun.LOG_PREV2).exists());
+    }
+
+    @Test
+    public void theExtraGenerationNeedsALogAndAPrevToMove() throws IOException {
+        File root = new File(dir, "hosted27");
+        HostedRun.prepare(root);
+        // no log at all (a start that was refused before it made one): nothing moves, the prev stays
+        put(logFile(root, HostedRun.LOG_PREV), "kept\n");
+        HostedRun.prepare(root, true);
+        assertEquals("kept\n", get(logFile(root, HostedRun.LOG_PREV)));
+        assertFalse(logFile(root, HostedRun.LOG_PREV2).exists());
+        // a log and no prev: it becomes the prev, no second generation is made up
+        Files.delete(logFile(root, HostedRun.LOG_PREV).toPath());
+        put(logFile(root, HostedRun.LOG), "only\n");
+        HostedRun.prepare(root, true);
+        assertEquals("only\n", get(logFile(root, HostedRun.LOG_PREV)));
+        assertFalse(logFile(root, HostedRun.LOG_PREV2).exists());
+    }
+
     // -- the settings
 
     @Test

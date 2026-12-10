@@ -75,6 +75,8 @@ final class HostedPanel extends LinearLayout {
     /** What the last check found about the Data store: what it takes on the phone (-1: not read yet), whether a file is there, and the phone's free room. */
     private long dataBytes = -1, freeBytes = -1;
     private boolean dataThere;
+    /** What the last check found: an xnuhost from an earlier run is still alive and this app follows no run (HostedService.leftoverAlive). */
+    private boolean leftover;
     /** The Data store is being erased (off the UI thread): the button and the menu leave it alone. */
     private boolean erasing;
     private static final HostedData.Sizer SIZER = PhoneSetup::allocated;
@@ -258,6 +260,8 @@ final class HostedPanel extends LinearLayout {
             long data = HostedData.bytes(dataDir, SIZER);
             boolean there = HostedData.exists(dataDir);
             long free = activity.getFilesDir().getUsableSpace();
+            // an xnuhost an earlier run left (a look at /proc, only while this app follows none)
+            boolean left = HostedService.IDLE.equals(state) && HostedService.leftoverAlive(activity);
             // the device's picture (what iOS 27 last showed in the app), decoded again only when its file changed
             File thumb = HostedThumb.file(root);
             long thumbTime = thumb.lastModified();
@@ -271,6 +275,7 @@ final class HostedPanel extends LinearLayout {
                 dataBytes = data;
                 dataThere = there;
                 freeBytes = free;
+                leftover = left;
                 update = us;
                 seedFinding = sf;
                 crash = rec;
@@ -313,9 +318,10 @@ final class HostedPanel extends LinearLayout {
             problem = "";
             setStatus(stopping || starting ? Ui.ORANGE : Ui.GREEN, stopping ? "Stopping…" : starting ? "Starting…" : "Running");
             String low = HostedData.panelLow(freeBytes);
-            say(stopping ? "Saving iOS's data." : starting ? "The first picture comes after about a minute."
+            boolean clearing = starting && HostedService.clearing();
+            say(clearing ? HostedLeftover.CLEARING : stopping ? "Saving iOS's data." : starting ? "The first picture comes after about a minute."
                             : low != null ? low : dataBytes > 0 ? HostedData.size(dataBytes) + " of data" : "",
-                    stopping ? "xnuhost ends its tasks and syncs the Data store."
+                    clearing ? HostedLeftover.CLEARING : stopping ? "xnuhost ends its tasks and syncs the Data store."
                             : starting ? "The first picture comes after about a minute, the home screen after about three." + dataText(false, "\n", "")
                             : dataText(true, "", ""));
             primary.setText("Open");
@@ -409,6 +415,12 @@ final class HostedPanel extends LinearLayout {
             stop.setVisibility(GONE);
             // (the iPhone is there when its set is, whatever the state says about starting it)
             device.show(image.ok ? shot : null, image.ok, false);
+            if (leftover) {
+                // an xnuhost from before is alive and nothing here follows it: not a plain "Start". Stop ends it; Start ends it first
+                setStatus(Ui.ORANGE, HostedLeftover.STATUS);
+                say(HostedLeftover.PANEL_LINE, HostedLeftover.PANEL_DETAILS + (all.isEmpty() ? "" : "\n\n" + all));
+                stop.setVisibility(VISIBLE);
+            }
         }
     }
 

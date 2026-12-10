@@ -45,7 +45,9 @@ final class AppExit {
 
     /** What can be going on: the marker's keys. */
     static final String GUEST = "guest", SETUP = "setup", IMPORT = "import";
-    private static final List<String> WHATS = Arrays.asList(SETUP, IMPORT, GUEST);
+    /** An iOS 27 run (HostedService): its own key, since the QEMU guests' GUEST belongs to Guest. */
+    static final String HOSTED = "hosted";
+    private static final List<String> WHATS = Arrays.asList(SETUP, IMPORT, GUEST, HOSTED);
     private static final String MARKER = "going-on.txt", PREFS = "crash";
 
     /** What goes on in this process, as the marker has it. */
@@ -202,6 +204,14 @@ final class AppExit {
         } catch (NumberFormatException e) {
             return otherwise;
         }
+    }
+
+    /** The prefs key of the last "app exit during an iOS 27 run" line (CrashReport.captureHosted puts it in a report). */
+    private static final String HOSTED_EXIT_KEY = "hosted.exit";
+
+    /** The line HostedExitLine made at the app start after a cut iOS 27 run; "" when there was none. */
+    static String hostedExitLine(Context c) {
+        return prefs(c).getString(HOSTED_EXIT_KEY, "");
     }
 
     private static SharedPreferences prefs(Context c) {
@@ -430,6 +440,24 @@ final class AppExit {
             }
             newest = Math.max(newest, x.time);
         }
+        if (old != null && old.getProperty(HOSTED) != null) {
+            // an iOS 27 run was cut with the process: Android's own reason, in the log and for the hosted report made later
+            HostedExitLine.Facts f = null;
+            if (forMarker != null) {
+                f = new HostedExitLine.Facts();
+                f.pid = forMarker.pid;
+                f.reason = forMarker.reason;
+                f.status = forMarker.status;
+                f.importance = forMarker.importance;
+                f.timeMs = forMarker.time;
+                f.pssKb = forMarker.pssKb;
+                f.rssKb = forMarker.rssKb;
+                f.description = forMarker.description;
+            }
+            String line = HostedExitLine.line(oldPid, Build.VERSION.SDK_INT, f, number(old.getProperty(HOSTED + ".since"), 0));
+            AppLog.note(c, line);
+            p.edit().putString(HOSTED_EXIT_KEY, line).apply();
+        }
         String activity = old == null ? null : activity(old);
         if (activity != null && oldPid != handled) {
             boolean updated = !String.valueOf(versionCode(c)).equals(old.getProperty("version"));
@@ -506,6 +534,9 @@ final class AppExit {
             File d = new File(helper);
             s.put("the helper VM's console (serial.txt)", CrashReport.tail(new File(d, "serial.txt"), 150));
             s.put("the helper VM's QEMU stderr", CrashReport.stderrEvidence(new File(d, "qemu-stderr.txt")));
+        }
+        if (old != null && old.getProperty(HOSTED) != null) {
+            s.put("xnuhost's log (out/xnuhost.log)", CrashReport.tail(new File(HostedRun.out(HostedRun.root(c)), HostedRun.LOG), 100));
         }
         if (old != null && old.getProperty(GUEST) != null) {
             File run = Guest.runDir(c);
