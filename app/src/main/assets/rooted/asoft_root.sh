@@ -1767,7 +1767,15 @@ stage_mounted() {
 
 # live_helper: prints "<pid> <file>" for the first pid listed in the control and session files that is alive. A list
 # written in an earlier boot is stale and not looked at (its pids belong to other processes now); one with no boot
-# record counts.
+# record counts. The return leaves the pid files where they are, so within the same boot Android hands such a pid to
+# an unrelated process sooner or later: a pid counts only while its command line is one of the session's.
+session_proc() {
+  for _sp in asoft_session.sh asoft_return.sh RootedBootScreen oneios-display OneiOSDisplay xnuhost; do
+    if proc_has "$1" "$_sp"; then return 0; fi
+  done
+  return 1
+}
+
 live_helper() {
   _lb=$(cat "$TR/proc/sys/kernel/random/boot_id" 2>/dev/null)
   rd1 "$STAGE/control/boot" || RD=
@@ -1776,7 +1784,7 @@ live_helper() {
     [ -f "$_lf" ] && [ ! -L "$_lf" ] || continue
     while read -r _lp _lr; do
       is_uint "$_lp" || continue
-      if pid_alive "$_lp"; then
+      if pid_alive "$_lp" && session_proc "$_lp"; then
         printf '%s %s\n' "$_lp" "${_lf#$STAGE/}"
         return 0
       fi

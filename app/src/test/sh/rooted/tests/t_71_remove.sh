@@ -94,6 +94,7 @@ _r_helper() {
   _r_stuff
   mkdir -p "$STAGE/${1%/*}"
   mkdir -p "$T/proc/4242"
+  printf 'sh\0/data/adb/asoft-ios/bin/asoft_session.sh\0--watch\0' > "$T/proc/4242/cmdline"
   printf '9\n4242\n' > "$STAGE/$1"
   snap rm2
   _r_run
@@ -101,8 +102,8 @@ _r_helper() {
   check_answer
   assert_contains "$OUT" "still alive (pid 4242, $1)" "$1"
   assert_snap_same rm2
-  # the same pid gone: nothing left to wait for
-  rm -rf "$T/proc/4242"
+  # the same pid handed to an unrelated process (the return leaves the pid files): nothing left to wait for
+  printf 'com.samsung.android.smartsuggestions:moneta\0' > "$T/proc/4242/cmdline"
   _r_run
   assert_rc 0
   assert_nofile "$STAGE"

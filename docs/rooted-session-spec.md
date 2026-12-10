@@ -1039,7 +1039,7 @@ R-14.11 Tests (added to section 10).
 R-14.13 `remove` (new verb, no argument). Deletes the stage folder (the fixed path, nothing from the input) and nothing else: the
 app's image set and Data store are not in it. No stage: `@@RESULT stage none`. Refuses (exit 2, nothing changed, one line) when
 a session may be alive: `control/state` says starting, running or returning for this boot (R-2.7), a pid listed in
-`control/*.pid`, `control/keys/pids` or `session/xnuhost.pid` is alive (a list written in another boot is not looked at), or
+`control/*.pid`, `control/keys/pids` or `session/xnuhost.pid` is alive (a list written in another boot is not looked at; the return leaves the pid files, so a pid counts only while its command line holds one of `asoft_session.sh`, `asoft_return.sh`, `RootedBootScreen`, `oneios-display`, `OneiOSDisplay`, `xnuhost`), or
 any process table shows the stage as a mount point or as the root of a mount. A Data store still owed to the app is given
 back first (as `store-fix`; when that fails the stage stays: `@@FAILED`). Answers `@@RESULT stage removed <bytes>` (`unknown`
 when `du` gave none) and `@@OK remove`. The app runs it from the rooted screen's menu and then keeps the start mode without root.
