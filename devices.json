@@ -614,6 +614,14 @@
       "state": "fails",
       "phone": "",
       "note": "the GPU check fails or the picture is wrong; not supported yet"
+    },
+    {
+      "soc": "MT6991",
+      "gpu": "",
+      "os": ["ios16"],
+      "state": "works",
+      "phone": "Xiaomi 2506BPN68G",
+      "note": "one report: iOS 16 ran 10 min on Android 17 at 4 GB, up to 24 fps; the setup took 1 h 44 min (Download from Apple 2 min 20 s, Kernel with the iPhone's device tree 15 s, Build the iOS disk 56 min 30 s, Pack the disk 2 min 6 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 42 min 57 s); free memory went down to 2026 MB"
     }
   ]
 }

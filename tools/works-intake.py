@@ -35,6 +35,8 @@ CLOSING = "Anything that does not work:"
 INTRO_START = "This comes from the app's"
 OPEN27 = "ios27-open"
 SAFE = re.compile(r"^[A-Za-z0-9 .,:;()\-_+/]*$")
+# The app's own setup step names carry an apostrophe ("Kernel with the iPhone's device tree", "Make iOS's Data seed").
+SAFE_STEPS = re.compile(r"^[A-Za-z0-9 .,:;()\-_+/']*$")
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 THERMAL = ["none", "light", "moderate", "severe", "critical", "emergency", "shutdown"]
 GUESTS = {"iOS 27": "ios27", "iOS 26": "ios26", "iOS 16": "ios16", "watchOS": "watch"}
@@ -64,9 +66,9 @@ def clean(text):
     return "".join(c for c in text if c == "\n" or not unicodedata.category(c).startswith("C"))
 
 
-def safe(text, what):
-    if not SAFE.match(text):
-        bad = sorted(set(c for c in text if not SAFE.match(c)))
+def safe(text, what, allowed=SAFE):
+    if not allowed.match(text):
+        bad = sorted(set(c for c in text if not allowed.match(c)))
         raise Refuse("%s has characters that may not go into devices.json (%s): %r" % (what, " ".join(repr(c) for c in bad), text[:80]))
     return text
 
@@ -220,7 +222,7 @@ def read_report(facts, t):
             m = re.match(r"^(.+?) in total(?: \((.+)\))?$", facts["Setup"])
             if not m:
                 raise Refuse("cannot read the Setup line: %r" % facts["Setup"][:80])
-            steps = safe(m.group(2) or "", "the Setup line")
+            steps = safe(m.group(2) or "", "the Setup line", SAFE_STEPS)
             r["setup"] = (dur(dur_s(m.group(1), "Setup line")), steps)
     return r
 
@@ -375,8 +377,9 @@ def row_text(row):
 
 
 def check_row(row):
-    for k in ("soc", "gpu", "phone", "note"):
+    for k in ("soc", "gpu", "phone"):
         safe(row.get(k, ""), "the %s to write" % k)
+    safe(row.get("note", ""), "the note to write", SAFE_STEPS)
     for p in row.get("phones", []):
         safe(p, "a phone model to write")
 

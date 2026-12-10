@@ -54,7 +54,7 @@ The same GPU check as iOS 26.
 </details>
 
 <details>
-<summary><b>iOS 16</b>: 55 chips</summary>
+<summary><b>iOS 16</b>: 56 chips</summary>
 
 Does not use the GPU, so a row is about the chip alone.
 
@@ -115,6 +115,7 @@ Does not use the GPU, so a row is about the chip alone.
 | Realme RMX3834 | UMS9230H | One report: iOS 16 ran 15 min with 2 GB on a 3.9 GB phone, but only up to 1 fps, barely usable. |
 | TECNO LI9 | MT6833 | One report: iOS 16 ran 1 h 39 min with 4 GB, but only up to 1 fps; a save took 5 min to load. |
 | Realme RMX3709 | SM8475 | One report: iOS 16 ran 25 min with 4 GB, up to 21 fps; the setup took 2 h 6 min (disk build 1 h 7 min, first start 45 min). |
+| Xiaomi 2506BPN68G | MT6991 | One report: iOS 16 ran 10 min on Android 17 at 4 GB, up to 24 fps; the setup took 1 h 44 min (Download from Apple 2 min 20 s, Kernel with the iPhone's device tree 15 s, Build the iOS disk 56 min 30 s, Pack the disk 2 min 6 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 42 min 57 s); free memory went down to 2026 MB. |
 
 </details>
 
