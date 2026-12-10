@@ -1,12 +1,12 @@
 # Tested phones
 
 The phones people have run a guest on, with what they saw. One list per guest: open the one you want.
-A row is about a chip (SoC), so it also speaks for other phones with the same chip.
+A row is about a chip (SoC), so it also speaks for other phones with the same chip (iOS 27 is the exception, below).
 
 <details>
-<summary><b>iOS 27 (native, experimental)</b>: 6 chips</summary>
+<summary><b>iOS 27 (native, experimental)</b>: 6 chips, 15 phones</summary>
 
-Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with an Adreno GPU.
+Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with an Adreno GPU. Phones of one chip differ (speed, heat, a foldable's touch), so a report is wanted from every phone model: the app offers it unless your model is named here.
 
 | Phone | SoC | GPU | What the reports say |
 | --- | --- | --- | --- |
@@ -137,6 +137,9 @@ After a guest has run on a phone for at least ten minutes and the phone's chip i
 working, the app offers a "works" report: a prefilled GitHub issue that you read and submit yourself. The
 issue is added here and then closed. A phone of a family listed as not supported that does run still gets
 the offer, and its report corrects the row.
+
+iOS 27 is different: a chip on its list is still offered the report, until your phone's model is named
+there, because phones of one chip behave differently.
 
 The app reads `devices.json` (same folder as this file). This page is written from it by
 `tools/devices-md.py`: change the JSON, not this page.

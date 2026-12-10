@@ -13,6 +13,17 @@ import org.junit.Test;
 public class WorksTextTest {
     private static final String REPO = "alpersamur3/asoft-ios-android";
 
+    @Test
+    public void theTitleNamesThePhoneAsMakerAndModelAndTheModelIsWhatFollowsTheMaker() {
+        assertEquals("Samsung SM-S928B", WorksText.phoneName("samsung", "SM-S928B"));
+        assertEquals("OPPO OPD2402", WorksText.phoneName("OPPO", "OPD2402"));
+        String title = WorksText.title(WorksText.phoneName("motorola", "razr plus 2023"), "SM8475", "Turnip Adreno (TM) 725", "ios27");
+        assertEquals("Works: Motorola razr plus 2023 (SM8475, Turnip Adreno (TM) 725): iOS 27", title);
+        // what follows the maker in the title is the model the list's phones carry (the phone's own Build.MODEL)
+        String model = title.substring("Works: Motorola ".length(), title.indexOf(" (SM8475"));
+        assertEquals(TestedPhones.modelKey("razr plus 2023"), TestedPhones.modelKey(model));
+    }
+
     private static WorksText.In in() {
         WorksText.In in = new WorksText.In();
         in.guest = "ios26";

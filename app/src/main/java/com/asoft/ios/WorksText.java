@@ -27,6 +27,16 @@ final class WorksText {
                 : TestedPhones.IOS27.equals(guest) ? "iOS 27" : "iOS 26";
     }
 
+    /**
+     * The phone as the title names it: the maker (Build.MANUFACTURER, first letter upper case) and the model (Build.MODEL).
+     * What the title carries after the maker is the model that devices.json's "phones" lists (TestedPhones.modelKey).
+     */
+    static String phoneName(String manufacturer, String model) {
+        String maker = manufacturer == null || manufacturer.isEmpty() ? ""
+                : Character.toUpperCase(manufacturer.charAt(0)) + manufacturer.substring(1);
+        return maker + " " + model;
+    }
+
     /** "Works: Samsung SM-S938B (SM8750, Adreno (TM) 830): iOS 26" */
     static String title(String phone, String soc, String gpu, String guest) {
         return TITLE_PREFIX + phone + " (" + soc + (gpu.isEmpty() ? "" : ", " + gpu) + "): " + guestName(guest);

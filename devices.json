@@ -4,7 +4,16 @@
     {
       "soc": "SM8750",
       "gpu": "Turnip Adreno (TM) 830",
-      "os": ["ios27", "ios26", "ios16", "watch"],
+      "os": ["ios27-open"],
+      "state": "works",
+      "phone": "Samsung SM-S938B",
+      "phones": ["SM-S938B"],
+      "note": "Galaxy S25 Ultra"
+    },
+    {
+      "soc": "SM8750",
+      "gpu": "Turnip Adreno (TM) 830",
+      "os": ["ios26", "ios16", "watch"],
       "state": "works",
       "phone": "Samsung SM-S938B",
       "note": "Galaxy S25 Ultra"
@@ -12,41 +21,46 @@
     {
       "soc": "SM8650",
       "gpu": "Turnip Adreno (TM) 750",
-      "os": ["ios27"],
+      "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-S928B",
+      "phones": ["SM-S928B", "SM-S928U", "PJD110", "OPD2402", "CPH2581", "NX721J"],
       "note": "seven reports: iOS 27 ran 19 min on Android 17 with 4 GB; first picture after 1 min 21 s; free memory went down to 1101 MB. A Samsung SM-S928U: ran 21 min on Android 17 with 4 GB; first picture after 1 min 11 s; the phone reached thermal status critical; free memory went down to 1801 MB. A OnePlus PJD110: ran 11 min on Android 16 with 4 GB; first picture after 2 min; free memory went down to 2097 MB; the reporter calls it quite laggy. An OPPO OPD2402: ran 21 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1120 MB. A OnePlus CPH2581: ran 20 min on Android 17 with 4 GB; first picture after 1 min 15 s; the phone reached thermal status severe; free memory went down to 2080 MB; the reporter calls it laggy. A Nubia NX721J: ran 21 min on Android 15 with 4 GB; first picture after 55 s; free memory went down to 1273 MB"
     },
     {
       "soc": "SM8850",
       "gpu": "Adreno (TM) 840",
-      "os": ["ios27"],
+      "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-F971B",
+      "phones": ["SM-F971B", "SM-F776U", "SM-F976B"],
       "note": "three reports: iOS 27 ran 17 min on Android 17 with 4 GB; first picture after 42 s; the phone reached thermal status severe; free memory went down to 1614 MB; touches are stretched sideways on the wide inner screen. A Samsung SM-F776U: ran 32 min on Android 17 with 4 GB; first picture after 34 s; free memory went down to 813 MB. A Samsung SM-F976B: ran 12 min on Android 17 with 4 GB; first picture after 45 s; the phone reached thermal status severe; free memory went down to 3671 MB"
     },
     {
       "soc": "SM8550",
       "gpu": "Turnip Adreno (TM) 740",
-      "os": ["ios27"],
+      "os": ["ios27-open"],
       "state": "works",
       "phone": "Asus ASUS_AI2302",
+      "phones": ["ASUS_AI2302"],
       "note": "one report: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s; free memory went down to 405 MB"
     },
     {
       "soc": "SM8475",
       "gpu": "Turnip Adreno (TM) 725",
-      "os": ["ios27"],
+      "os": ["ios27-open"],
       "state": "works",
       "phone": "Motorola razr plus 2023",
+      "phones": ["razr plus 2023", "RMX3709"],
       "note": "two reports: iOS 27 ran 11 min on Android 16 with 3 GB; first picture after 1 min 26 s; the phone reached thermal status severe; free memory went down to 270 MB; the reporter calls it very slow. A Realme RMX3709: ran 28 min on Android 16 with 4 GB; first picture after 4 min 18 s; free memory went down to 2468 MB"
     },
     {
       "soc": "SM8750",
       "gpu": "Adreno (TM) 830",
-      "os": ["ios27"],
+      "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-F966B",
+      "phones": ["SM-F966B", "XQ-FS72"],
       "note": "two reports: iOS 27 ran 12 min on Android 17 with 4 GB; first picture after 56 s; free memory went down to 997 MB. A Sony XQ-FS72: ran 10 min on Android 17 with 4 GB; first picture after 1 min 29 s; free memory went down to 275 MB"
     },
     {
