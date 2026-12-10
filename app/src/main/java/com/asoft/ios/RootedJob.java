@@ -339,9 +339,16 @@ final class RootedJob {
      */
     static boolean removeStage(Context ctx) {
         return start(ctx, Phase.SETTING_UP, RootedRemove.BUSY, true, (app, root) -> {
-            RootedRoot.Result r;
+            List<String> results;
             try {
-                r = must(root, RootedLauncher.Verb.REMOVE, new ArrayList<String>(), null, 180_000);
+                // a stage that another build made holds that build's root script, and the launcher runs only this build's:
+                // setup puts this build's in first. With no stage there is nothing to remove, and setup would make one.
+                if (status(root).stagePresent) {
+                    must(root, RootedLauncher.Verb.SETUP, new ArrayList<String>(), null, 180_000);
+                    results = must(root, RootedLauncher.Verb.REMOVE, new ArrayList<String>(), null, 180_000).reply.results;
+                } else {
+                    results = java.util.Collections.singletonList("stage none");
+                }
             } catch (Failed e) {
                 AppLog.note(app, "rooted: removing the rooted copy failed: " + e.getMessage());
                 throw e;
@@ -350,7 +357,7 @@ final class RootedJob {
             p.setStageMade(false);
             p.setImageStamp("");
             p.setStartMode(RootedRemove.modeAfter(StartChoice.Mode.of(p.startMode())).word);
-            String said = RootedRemove.result(r.reply.results);
+            String said = RootedRemove.result(results);
             AppLog.note(app, "rooted: " + said);
             // what the page shows is the stage as it is now (none): one more status, as the check reads it
             try {
