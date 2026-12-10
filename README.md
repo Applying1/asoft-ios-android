@@ -14,7 +14,7 @@ GPU passes the app's check, which today means most Snapdragon phones (Adreno). A
 enough: no root, no unlocked bootloader, no Termux and no PC. The app downloads iOS from Apple's own
 servers and builds it on the phone.
 
-New in 0.1.8: **iOS 27 runs natively**, on the phone's own CPU and GPU instead of in an emulator:
+New in 0.1.8: **iOS 27 runs natively**, on the phone's own CPU and GPU with no QEMU and no CPU translation:
 without root as an app, or with root taking the whole phone over. It is experimental and has run on a
 Galaxy S25 Ultra only ([more below](#ios-27-native-experimental)).
 
@@ -158,6 +158,10 @@ iOS 27.0.1 (24A446, as an iPhone18,2), and not in QEMU: iOS's kernel runs as a p
 own Linux kernel and iOS's processes run directly on the phone's CPU and GPU
 ([How it works](#how-it-works)). It has run on a Galaxy S25 Ultra only. Both modes use the same
 image set and the same data, so what you did in one is there in the other.
+
+*Native* here means that iOS's own code, its kernel included, runs on the phone's CPU untranslated.
+It is not bare metal: iOS's kernel is a program on Android's Linux, and the engine stands in for the
+hardware around it (the timer, the interrupt controller and the devices).
 
 - **Without root**, from the *Native* card on the home screen: touch, iOS's keyboard, the side button
   and the volume keys, sound, and the network through the phone's own connection. A new iPhone gets
