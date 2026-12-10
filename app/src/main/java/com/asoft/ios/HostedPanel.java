@@ -895,7 +895,9 @@ final class HostedPanel extends LinearLayout {
         if (kept == StartChoice.Mode.ROOTED || new RootedPrefs(activity).grantedBefore()) {
             m.getMenu().add(0, 5, 0, "Rooted mode: start settings, set up and logs…");
         }
-        m.getMenu().add(0, 2, 0, "Screen: " + (HostedPrefs.renderFast(activity) ? "Fast (cooler)" : "Full (sharp)"));
+        // iOS 27's display has a page of its own (HostedDisplayActivity)
+        m.getMenu().add(0, 2, 0, HostedDisplay.menuItem(HostedPrefs.displaySize(activity), HostedPrefs.displayZoom(activity),
+                HostedPrefs.renderFast(activity)));
         if (activity.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
             m.getMenu().add(0, 3, 0, SmallWindow.menuItem(HostedPrefs.smallWindow(activity)));
         }
@@ -910,7 +912,7 @@ final class HostedPanel extends LinearLayout {
         }
         m.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
-                case 2: chooseRender(); break;
+                case 2: activity.startActivity(new Intent(activity, HostedDisplayActivity.class)); break;
                 case 3: chooseSmallWindow(); break;
                 case 4: switchMode(kept); break;
                 case 5: activity.startActivity(new Intent(activity, RootedActivity.class)); break;
@@ -931,20 +933,6 @@ final class HostedPanel extends LinearLayout {
             return;
         }
         startWithRoot(StartChoice.Origin.SWITCH);
-    }
-
-    /** iOS 27's screen quality (HostedPrefs.renderFast): fast or full, for the next start. */
-    private void chooseRender() {
-        boolean fast = HostedPrefs.renderFast(activity);
-        new AlertDialog.Builder(activity)
-                .setTitle("iOS 27 screen quality: " + HostedPrefs.renderLabel(fast))
-                .setMessage("Fast draws iOS at two thirds of the phone's resolution and scales it up: less work for the GPU and "
-                        + "the CPU, so the phone stays cooler and Android, which keeps running beside iOS 27, has more room. "
-                        + "Full draws every pixel. It takes effect the next time iOS 27 starts"
-                        + (HostedService.running() ? " (it runs now)." : "."))
-                .setPositiveButton(fast ? "Use full" : "Use fast", (d, w) -> HostedPrefs.setRenderFast(activity, !fast))
-                .setNegativeButton("Cancel", null)
-                .show();
     }
 
     /** iOS 27's small window (SmallWindow): on or off; the open screen reads it within a third of a second. */

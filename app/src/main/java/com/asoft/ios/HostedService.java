@@ -41,6 +41,11 @@ public class HostedService extends Service {
     static final String ACTION_STOP = "stop";
     /** A start asked for from the warning on the limit's screen (a phone where the child process limit cannot be lifted). */
     static final String EXTRA_WARNED = "warned";
+    /**
+     * The pixels of the screen the start was asked on (HostedDisplay.panel of the activity that asked): what "automatic"
+     * draws iOS for. A service is on no display, and a foldable has two, so the asking screen says which. 0: not told.
+     */
+    static final String EXTRA_SCREEN_W = "screen-w", EXTRA_SCREEN_H = "screen-h";
 
     /** idle: nothing; starting: asked for or spawned, no first frame yet; running; stopping: the stop was asked for. */
     static final String IDLE = "idle", STARTING = "starting", RUNNING = "running", STOPPING = "stopping";
@@ -60,6 +65,8 @@ public class HostedService extends Service {
     private static volatile HostedPhantom.State limitState = HostedPhantom.State.ASSUMED_ON;
     /** The start on its way came from the warning on the limit's screen ({@link #EXTRA_WARNED}); set with runThread, under LOCK. */
     private static volatile boolean warned;
+    /** The screen of {@link #EXTRA_SCREEN_W}, null when the start did not tell one; set with runThread, under LOCK. */
+    private static volatile int[] askedScreen;
     /** MemAvailable is sampled this often while xnuhost runs, in ms: the lowest sample tells a kill for memory from one for the limit. */
     private static final long SAMPLE_MS = 10_000;
 
@@ -169,7 +176,12 @@ public class HostedService extends Service {
             }
         }
         try {
-            c.startForegroundService(new Intent(c, HostedService.class).putExtra(EXTRA_WARNED, afterWarning));
+            Intent start = new Intent(c, HostedService.class).putExtra(EXTRA_WARNED, afterWarning);
+            int[] screen = HostedDisplay.panel(c);
+            if (screen != null) {
+                start.putExtra(EXTRA_SCREEN_W, screen[0]).putExtra(EXTRA_SCREEN_H, screen[1]);
+            }
+            c.startForegroundService(start);
         } catch (RuntimeException e) {
             // the system refused the service (the app is not in the foreground, say): nothing is on its way
             if (fresh) {
@@ -250,6 +262,8 @@ public class HostedService extends Service {
             runThread = true;
             state = STARTING;
             warned = intent != null && intent.getBooleanExtra(EXTRA_WARNED, false);
+            askedScreen = intent == null ? null
+                    : HostedDisplay.upright(intent.getIntExtra(EXTRA_SCREEN_W, 0), intent.getIntExtra(EXTRA_SCREEN_H, 0));
         }
         foreground("Starting iOS 27");
         // a new run: what the last one's end left in the shade is old news, and so is its crash notice (CrashReport)
@@ -327,7 +341,13 @@ public class HostedService extends Service {
         // what a record of this run's end and the works report take from its start
         long appLogAt = new File(Guest.runDir(this), "app.txt").length();
         int ramMiB = HostedPrefs.ramMiB(this);
-        String screen = HostedPrefs.renderLabel(HostedPrefs.renderFast(this));
+        // the display (HostedDisplay): the screen the start was asked on (an adb-driven start tells none: the default
+        // display's then), or the size the user fixed, with the UI size and the quality
+        int[] toldScreen = askedScreen;
+        HostedDisplay.Plan display = HostedDisplay.plan(HostedPrefs.displaySize(this), HostedPrefs.displayZoom(this),
+                HostedPrefs.renderFast(this), toldScreen != null ? toldScreen : HostedDisplay.panel(this));
+        // what was drawn, not what was set: a UI size under 100 % is two pixels a point whatever the quality says
+        String screen = HostedPrefs.renderLabel(display.scale == 2);
         endedByDestroy = false;
         try {
             HostedRun.prepare(root);
@@ -354,8 +374,9 @@ public class HostedService extends Service {
                 finishRun();
                 return;
             }
+            note(display.note());
+            List<String> sets = new java.util.ArrayList<>(display.sets());
             // the overlay mode's network: the host's nameservers for xnuhost's wifi=user (HostedNet)
-            List<String> sets = new java.util.ArrayList<>(HostedPrefs.extraSets(HostedPrefs.renderFast(this)));
             sets.addAll(HostedNet.sets(this));
             note(HostedNet.startNote(sets));
             List<String> cmd = HostedRun.command(HostedRun.engineFile(this).getPath(), HostedRun.image(root),
