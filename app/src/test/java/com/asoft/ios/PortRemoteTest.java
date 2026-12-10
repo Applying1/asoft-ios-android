@@ -67,8 +67,7 @@ public class PortRemoteTest {
         for (String k : f.all().keySet()) {
             assertTrue(k + " is not a port of this build", keys.contains(k));
         }
-        assertEquals(java.util.Arrays.asList("fairphone/FP6", "oneplus/OP5D35L1", "oneplus/OP6135L1", "samsung/dm3q", "samsung/e3q", "samsung/m3q", "samsung/pa1q", "samsung/pa3q",
-                "xiaomi/aurora", "xiaomi/miro", "xiaomi/myron"), keys);
+        assertEquals(java.util.Arrays.asList("samsung/dm3q", "samsung/e3q", "samsung/m3q", "samsung/pa1q", "samsung/pa3q"), keys);
     }
 
     @Test

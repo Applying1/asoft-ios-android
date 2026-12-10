@@ -22,8 +22,8 @@ Galaxy S25 Ultra only ([more below](#ios-27-native-experimental)).
 phones other than ours ("no task process or thread").
 
 0.1.9.1 fixes the next start after Android closed the app under iOS 27 ("data is in use by another
-xnuhost"), adds rooted-mode ports for seven more phones, lets a rooted phone without a port try the
-mode, and adds ways to remove iOS 27 and the rooted copy from the phone.
+xnuhost"), carries the rooted-mode port for the Galaxy S23 Ultra, lets a rooted phone without a port
+try the mode, and adds ways to remove iOS 27 and the rooted copy from the phone.
 
 It is a research preview: iOS 16, iOS 26 and watchOS are slow next to a real iPhone, a setup takes
 hours, and some phones hit problems that are not solved yet (listed below). The app and this
@@ -179,9 +179,7 @@ image set and the same data, so what you did in one is there in the other.
   heat limits ([ports/](ports/README.md)). The Galaxy S25 Ultra's is the one that was run; the Galaxy
   S23 Ultra's was run once by its owner (it boots, but is laggy: its port says what was seen); the
   Galaxy S24 Ultra, S25 and S26 Ultra have ports made from other people's records that nobody has run
-  here. Six phones of other makers have a port made from the request their owner sent, and nobody has
-  run those either: the POCO F7 Ultra and F8 Ultra, the Xiaomi 14 Ultra, the OnePlus 12R and Nord 6 and
-  the Fairphone 6. Every row of such a port says untested until someone reports how it went.
+  here.
   On any other rooted phone, **Request a port for this phone** shows the phone's own facts and sends
   them, the way you choose, as a pull request under [ports/requests/](ports/requests/README.md) or as
   an issue.

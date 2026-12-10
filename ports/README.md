@@ -9,10 +9,7 @@ ports/
   schema/port-1.toml                   the format of a port file; the app and its tests read it
   device/<maker>/<device>/port.toml    one phone: samsung/pa3q (Galaxy S25 Ultra), samsung/e3q (Galaxy S24 Ultra),
                                        samsung/pa1q (Galaxy S25), samsung/m3q (Galaxy S26 Ultra),
-                                       samsung/dm3q (Galaxy S23 Ultra); from port
-                                       requests, never run: xiaomi/miro (POCO F7 Ultra), xiaomi/myron (POCO F8
-                                       Ultra), xiaomi/aurora (Xiaomi 14 Ultra), oneplus/OP5D35L1 (OnePlus 12R),
-                                       oneplus/OP6135L1 (OnePlus Nord 6), fairphone/FP6 (Fairphone 6)
+                                       samsung/dm3q (Galaxy S23 Ultra)
   vendor/<name>/rom.toml               what the phones of one maker's ROM share (vendor/samsung-oneui)
   soc/<name>/_family.toml              what the phones of one SoC family share (soc/qcom)
   bundle.json                          the device, vendor and soc files in one file, read from GitHub (below); made by
