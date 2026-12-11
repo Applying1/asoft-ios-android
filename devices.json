@@ -42,8 +42,8 @@
       "os": ["ios27-open"],
       "state": "works",
       "phone": "Asus ASUS_AI2302",
-      "phones": ["ASUS_AI2302", "XQ-DQ54"],
-      "note": "two reports: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s; free memory went down to 405 MB. A Sony XQ-DQ54: ran 12 min on Android 17 with 4 GB; first picture after 1 min 47 s; free memory went down to 457 MB; the reporter calls it very slow"
+      "phones": ["ASUS_AI2302", "XQ-DQ54", "SM-S918B"],
+      "note": "three reports: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s; free memory went down to 405 MB. A Sony XQ-DQ54: ran 12 min on Android 17 with 4 GB; first picture after 1 min 47 s; free memory went down to 457 MB; the reporter calls it very slow. A Samsung SM-S918B: ran 10 min on Android 14 with 4 GB; first picture after 2 min 25 s; the phone reached thermal status severe; free memory went down to 1453 MB"
     },
     {
       "soc": "SM8475",
@@ -60,8 +60,8 @@
       "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-F966B",
-      "phones": ["SM-F966B", "XQ-FS72", "CPH2649", "24122RKC7G"],
-      "note": "four reports: iOS 27 ran 12 min on Android 17 with 4 GB; first picture after 56 s; free memory went down to 997 MB. A Sony XQ-FS72: ran 10 min on Android 17 with 4 GB; first picture after 1 min 29 s; free memory went down to 275 MB. A OnePlus CPH2649: ran 21 min on Android 17 with 4 GB; first picture after 49 s; free memory went down to 1418 MB; the reporter calls it super slow. A Xiaomi 24122RKC7G: ran 11 min on Android 16 with 4 GB; first picture after 1 min 31 s; free memory went down to 3073 MB"
+      "phones": ["SM-F966B", "XQ-FS72", "CPH2649", "24122RKC7G", "SM-S931B"],
+      "note": "five reports: iOS 27 ran 12 min on Android 17 with 4 GB; first picture after 56 s; free memory went down to 997 MB. A Sony XQ-FS72: ran 10 min on Android 17 with 4 GB; first picture after 1 min 29 s; free memory went down to 275 MB. A OnePlus CPH2649: ran 21 min on Android 17 with 4 GB; first picture after 49 s; free memory went down to 1418 MB; the reporter calls it super slow. A Xiaomi 24122RKC7G: ran 11 min on Android 16 with 4 GB; first picture after 1 min 31 s; free memory went down to 3073 MB. A Samsung SM-S931B: ran 14 min on Android 17 with 4 GB; first picture after 54 s; free memory went down to 1268 MB"
     },
     {
       "soc": "SM8975",
