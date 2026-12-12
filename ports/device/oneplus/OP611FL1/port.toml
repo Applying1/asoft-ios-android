@@ -15,6 +15,7 @@ tier       = "experimental"
 runtime    = "bfdc036caa18"
 tested_sdk = []
 uses       = ["soc/qcom/_family"]
+reviewed   = ["thermal"]
 
 [match]
 model_prefix = ["CPH2747"]
@@ -51,8 +52,12 @@ data   = "the modem bridge was found on the SM8750 only"
 # Not One UI: no sec nodes, no cpufreq_limit, no watchdog device. The family's CPU (cpu-#-#-#), GPU (gpuss-#) and ddr
 # names are this phone's too; it has no xo-therm zone.
 #
-# The heat steps stay the format's defaults until a rooted run has read the phone. From the request:
-# - the CPU zones trip at 95, 105, 112, 114, 125 and 135 C, gpuss at 105, 125 and 135 C.
+# Heat. Read over adb (no root), 2026-12-12: the CPU cores' zones (cpu-#-#-#) have passive trips at 105, 112 and 114 C
+# and a hot trip at 125 C; gpuss has passive trips at 105 C and a hot trip at 125 C; only the CPU's shared cache
+# (cpullc-#-#) has a passive trip at 95 C. The kernel holds the cores by the clock from 105 C, so the default SoC steps
+# (heavy 95, trapping 105 C) told iOS "heavy" 10 C before the phone throttles at all. As in the S25 Ultra's port, the
+# steps sit above the first throttle: heavy 110, trapping 115 C, 3 C of hysteresis; both stay under the 125 C hot trip.
+# A maintainer reads these (reviewed = ["thermal"]); a rooted run should confirm the cores stay clocked up to 110 C.
 # - the case temperature is not read: there is no /sys/class/sec/sec-ap-thermistor. The case has thermal zones
 #   (shell_front, shell_frame, shell_back; 34.8 to 36.4 C at idle on the cable, read over adb): once a run has checked
 #   them, this port can go to format 2 with zone_skin.
@@ -70,3 +75,7 @@ device_name = "qcom-hv-haptics"
 [back]
 zygote_extra = "zygote_next"
 launcher     = "com.android.launcher"
+
+[thermal]
+soc      = [1100, 1150]
+soc_hyst = 30
