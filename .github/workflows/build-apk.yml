@@ -1,0 +1,81 @@
+# Builds the app on GitHub for this fork: the native parts (QEMU, the iOS 27 engine, the setup files) are not in the
+# repository, so they are taken from the official release whose native sources match (BASE_VERSION), checked against its
+# SHA256SUMS.txt. The Java code and the ports (ports/) come from this branch. The APK is debug-signed: it installs over the
+# official app only where signature checks are off (CorePatch), else beside nothing of the same name.
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/changes]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write
+
+env:
+  BASE_VERSION: 0.1.9.1
+  UPSTREAM: alpersamur3/asoft-ios-android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: NDK and CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.13846066" "cmake;3.22.1" > /dev/null
+
+      - name: Native parts from the official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/base && cd /tmp/base
+          gh release download "v$BASE_VERSION" -R "$UPSTREAM" -p "ASoftware-iOS-Android-$BASE_VERSION.apk" -p SHA256SUMS.txt
+          sha256sum -c --ignore-missing SHA256SUMS.txt
+          unzip -q "ASoftware-iOS-Android-$BASE_VERSION.apk" 'lib/*' 'assets/*' -d x
+          cd "$GITHUB_WORKSPACE"
+          L=app/src/oneios/jniLibs/arm64-v8a; A=app/src/oneios/assets
+          mkdir -p "$L" "$A"
+          # the libraries this build makes itself (CMake, conscrypt) stay out
+          for f in /tmp/base/x/lib/arm64-v8a/*.so; do
+            case "$(basename "$f")" in
+              librender.so|libgpucheck.so|libunpack.so|libxhscreen.so|libconscrypt_jni.so) ;;
+              *) cp "$f" "$L/" ;;
+            esac
+          done
+          # assets the repository does not have (helper VM, setup, xnu, rooted runtime); credits are made by the build
+          (cd /tmp/base/x/assets && find . -type f) | while read -r p; do
+            case "$p" in ./credits/*) continue ;; esac
+            [ -e "app/src/main/assets/$p" ] || { mkdir -p "$A/$(dirname "$p")"; cp "/tmp/base/x/assets/$p" "$A/$p"; }
+          done
+          echo "libraries: $(ls "$L" | wc -l), assets: $(find "$A" -type f | wc -l)"
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          SHORT=$(git rev-parse --short HEAD)
+          cp app/build/outputs/apk/debug/app-debug.apk "ASoftware-iOS-Android-$BASE_VERSION-oneplus15-$SHORT.apk"
+          echo "SHORT=$SHORT" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ env.SHORT }}
+          path: ASoftware-iOS-Android-*.apk
+
+      - name: Release to download on the phone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-$SHORT"
+          gh release create "$TAG" ASoftware-iOS-Android-*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "OnePlus 15 port build $SHORT" \
+            --notes "Built from ${GITHUB_REF_NAME} at ${GITHUB_SHA} with the native parts of the official $BASE_VERSION. Debug-signed: installs over the official app only with signature checks off (CorePatch)."
