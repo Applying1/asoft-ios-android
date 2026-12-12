@@ -1,0 +1,72 @@
+# OnePlus 15: nobody has switched this phone to iOS 27 with this port, so every row is untested.
+# The facts come from the owner's port request (pull request #748, app 0.1.9) on Applying1's CPH2747: OP611FL1, SM8850
+# (platform canoe), OxygenOS on Android 17 (SDK 37, CP2A.260605.016), kernel 6.12.69-android16, root by KernelSU; CPUs 0-5
+# up to 3.63 GHz (policy0) and 6-7 up to 4.61 GHz (policy6), PAC; Adreno840v2 on /dev/kgsl-3d0; a 1272x2772 panel at
+# 165/144/120/90/60 Hz, density 560; touch "touchpanel", haptics "qcom-hv-haptics", backlight panel0-backlight (max 4094).
+# That request was made by an app that did not read the home app or the running services yet; those were read over adb
+# (no root) on the same phone and build, 2026-12-12: the HOME intent answers com.android.launcher/.Launcher, init runs
+# zygote and zygote_next, the composer service is vendor.qti.hardware.display.composer (the family's first name).
+
+[port]
+format     = 1
+name       = "OnePlus 15"
+maintainer = "Applying1"
+tier       = "experimental"
+runtime    = "bfdc036caa18"
+tested_sdk = []
+uses       = ["soc/qcom/_family"]
+
+[match]
+model_prefix = ["CPH2747"]
+device       = "OP611FL1"
+soc          = "SM8850"
+
+[panel]
+width  = 1272
+height = 2772
+hz     = 120
+scale  = 3
+
+[status]
+boot   = "untested"
+touch  = "untested"
+gpu3d  = "untested"
+audio  = "untested"
+wifi   = "untested"
+calls  = "untested"
+sms    = "untested"
+data   = "untested"
+camera = "untested"
+return = "untested"
+
+[notes]
+boot   = "never switched with this port"
+touch  = "OPLUS touchpanel; how it wakes after the screen sleeps is not known"
+gpu3d  = "Adreno 840 through KGSL; never run with root"
+return = "the way back to OxygenOS was never run with this port"
+calls  = "the modem bridge was found on the SM8750 only"
+sms    = "the modem bridge was found on the SM8750 only"
+data   = "the modem bridge was found on the SM8750 only"
+
+# Not One UI: no sec nodes, no cpufreq_limit, no watchdog device. The family's CPU (cpu-#-#-#), GPU (gpuss-#) and ddr
+# names are this phone's too; it has no xo-therm zone.
+#
+# The heat steps stay the format's defaults until a rooted run has read the phone. From the request:
+# - the CPU zones trip at 95, 105, 112, 114, 125 and 135 C, gpuss at 105, 125 and 135 C.
+# - the case temperature is not read: there is no /sys/class/sec/sec-ap-thermistor. The case has thermal zones
+#   (shell_front, shell_frame, shell_back; 34.8 to 36.4 C at idle on the cable, read over adb): once a run has checked
+#   them, this port can go to format 2 with zone_skin.
+# - /sys/kernel/gpu/gpu_max_clock and gpu_freq_table are there (adb): no clocks.gpu_cap until a rooted run has seen
+#   what writing it does.
+# - the services the way back restarts (oplus.performance.hal.service-1-0 and perf2-hal-1-0 were running on 2026-12-12;
+#   vendor.perfservice too in the request) are left out until a run shows which of them need it.
+
+[touch]
+ic_name = "touchpanel"
+
+[haptics]
+device_name = "qcom-hv-haptics"
+
+[back]
+zygote_extra = "zygote_next"
+launcher     = "com.android.launcher"
